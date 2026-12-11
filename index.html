@@ -119,6 +119,19 @@ html, body {
   }
 }
 
+
+/* ===== Navegación del feed (se activa al terminar la intro) ===== */
+.post-link{ position:absolute; inset:0; border-radius:16px; z-index:1 }
+.post-link:focus-visible{ outline:2px solid var(--acento); outline-offset:3px }
+.accs{ position:relative; z-index:2 }
+.post{ transition:border-color .4s, box-shadow .4s, transform .35s cubic-bezier(.2,.8,.2,1) }
+.cuerpo:not(.libre) .post-link, .cuerpo:not(.libre) .acc{ pointer-events:none }
+.cuerpo.libre{ overflow-y:auto; overscroll-behavior:contain; scroll-behavior:smooth; scrollbar-width:thin; scrollbar-color:var(--linea) transparent }
+.cuerpo.libre .rio{ will-change:auto }
+.cuerpo.libre .post:hover{ transform:translateY(-3px) }
+.cuerpo.libre .acc{ cursor:pointer; transition:background .2s } .cuerpo.libre .acc:hover{ background:var(--papel3) }
+@view-transition{ navigation:auto }
+
 </style>
 </head>
 <body>
@@ -162,12 +175,12 @@ const cuerpoExtra = (p, i) => p.tipo === 'img' ? media(i)
   : p.tipo === 'enc' ? `<div class="enc">${[['Lorem',54],['Ipsum',31],['Dolor',15]].map(([t,v]) => `<div class="op"><i data-v="${v}"></i><span>${t}</span><em>${v} %</em></div>`).join('')}</div>`
   : `<div class="cita">${L.slice(0, 84)}…</div>`;
 const rio = document.getElementById('rio');
-rio.innerHTML = POSTS.map((p, i) => `<article class="post">
+rio.innerHTML = POSTS.map((p, i) => `<article class="post" id="post-${i + 1}"><a class="post-link" href="posts/post-${i + 1}.html" aria-label="Abrir posteo de ${p.n}"></a>
   <div class="cabp"><div class="av" style="background:${COL[i % 6]}">${p.n.split(' ').map(s => s[0]).join('')}</div>
   <div class="quien"><b>${p.n}${TICK}</b><span>${p.h} · ${p.t}</span></div><div class="red">${p.r === 'X' ? 'POST' : 'HISTORIA'}</div></div>
   <p class="txt">${p.txt}</p>${cuerpoExtra(p, i)}
-  <div class="accs"><div class="acc"><svg viewBox="0 0 24 24">${IC.com}</svg><span>${p.c}</span></div><div class="acc rt"><svg viewBox="0 0 24 24">${IC.rt}</svg><span>${fmt(p.rt)}</span></div>
-  <div class="acc mg"><svg viewBox="0 0 24 24">${IC.mg}</svg><span>${fmt(p.l)}</span></div><div class="acc"><svg viewBox="0 0 24 24">${IC.sh}</svg></div>
+  <div class="accs"><div class="acc cm"><svg viewBox="0 0 24 24">${IC.com}</svg><span>${p.c}</span></div><div class="acc rt"><svg viewBox="0 0 24 24">${IC.rt}</svg><span>${fmt(p.rt)}</span></div>
+  <div class="acc mg"><svg viewBox="0 0 24 24">${IC.mg}</svg><span>${fmt(p.l)}</span></div><div class="acc sh"><svg viewBox="0 0 24 24">${IC.sh}</svg></div>
   <div class="reac"><s>👍</s><s>❤️</s><s>😮</s></div></div>
   <div class="com"><div><div class="av" style="background:${COL[(i + 3) % 6]}">${'LI'}</div><p class="pts"><i></i><i></i><i></i></p></div></div>
 </article>`).join('');
@@ -175,7 +188,8 @@ const els = [...rio.querySelectorAll('.post')];
 const vent = document.getElementById('vent'), cuerpo = vent.querySelector('.cuerpo'), pila = document.getElementById('pila'), nuevos = document.getElementById('nuevos');
 const barras = [...document.querySelectorAll('.barra i')];
 
-function tick(el, a, b, d) { const o = { v: a }; gsap.to(o, { v: b, duration: d, ease: 'power2.out', onUpdate: () => el.textContent = fmt(o.v) }); }
+const vivos = [];
+function tick(el, a, b, d) { const o = { v: a }; vivos.push(gsap.to(o, { v: b, duration: d, ease: 'power2.out', onUpdate: () => el.textContent = fmt(o.v) })); }
 function corazones(btn) {
   const r = btn.getBoundingClientRect(), tpl = btn.querySelector('svg');
   for (let k = 0; k < 7; k++) {
@@ -198,7 +212,7 @@ function activar(i) {
   tick(mg.querySelector('span'), p.l - 38, p.l, 1.6); tick(rt.querySelector('span'), p.rt - 9, p.rt, 1.4); corazones(mg);
   e.querySelectorAll('.op i').forEach((b, k) => gsap.to(b, { width: b.dataset.v + '%', duration: 1.4, delay: k * .15, ease: 'power3.out' }));
   gsap.to(com, { height: 'auto', opacity: 1, duration: .6, delay: .9, ease: 'power2.out' });
-  gsap.delayedCall(2.1, () => { const pr = com.querySelector('p'); pr.classList.remove('pts'); pr.textContent = p.com; gsap.from(pr, { scale: .9, opacity: .3, duration: .4, transformOrigin: 'left top' }); });
+  vivos.push(gsap.delayedCall(2.1, () => { const pr = com.querySelector('p'); pr.classList.remove('pts'); pr.textContent = p.com; gsap.from(pr, { scale: .9, opacity: .3, duration: .4, transformOrigin: 'left top' }); }));
   aviso(i, `<b>${p.n.split(' ')[0]}</b> ${textos[i % textos.length]}`);
   barras.forEach((b, k) => gsap.to(b, { width: gsap.utils.random(25, 95) + '%', duration: 1.4, ease: 'power2.inOut' }));
 }
@@ -213,14 +227,66 @@ const alto = () => cuerpo.offsetHeight, tope = () => -(rio.offsetHeight - alto()
 gsap.from('.cab', { y: -20, opacity: 0, duration: .8, ease: 'power3.out' });
 gsap.from('.ventana', { y: 50, opacity: 0, duration: 1, ease: 'power3.out', delay: .2 });
 gsap.from('.lado .panel', { y: 30, opacity: 0, duration: .9, stagger: .15, delay: .5, ease: 'power3.out' });
-const tl = gsap.timeline({ repeat: REDUCIDO ? 0 : -1, repeatRefresh: true, repeatDelay: .6, delay: 1.2 });
+const tl = gsap.timeline({ delay: 1.2, onComplete: () => liberar() });
 tl.call(reiniciar).set(rio, { y: 0 }).fromTo(nuevos, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'back.out(2)' }).to(nuevos, { opacity: 0, y: -10, duration: .5 }, '+=1.6');
 els.forEach((e, i) => {
   tl.to(rio, { y: () => Math.max(tope(), -(e.offsetTop - alto() * .1)), duration: 2.8, ease: 'power2.inOut' })
     .call(() => activar(i)).to({}, { duration: 3.4 });
 });
 tl.to({}, { duration: 1 }).to(rio, { y: 0, duration: 3, ease: 'power2.inOut' }).to({}, { duration: .6 });
-if (REDUCIDO) { tl.progress(1); els.forEach((e) => e.classList.add('on')); }
+/* ===== Navegación libre: la intro corre una vez y luego el feed es del usuario ===== */
+const VUELVE = /^#post-\d+/.test(location.hash) || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+let libre = false;
+const nom = (i) => `<b>${POSTS[i].n.split(' ')[0]}</b>`;
+const toast = (t) => { nuevos.textContent = t; gsap.killTweensOf(nuevos); gsap.fromTo(nuevos, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'back.out(2)' }); gsap.to(nuevos, { opacity: 0, y: -10, duration: .5, delay: 2.2 }); };
+function estadoFinal() {
+  els.forEach((e, i) => { const p = POSTS[i];
+    e.querySelectorAll('.op i').forEach((b) => b.style.width = b.dataset.v + '%');
+    const c = e.querySelector('.com'); c.style.height = 'auto'; c.style.opacity = 1;
+    const pr = c.querySelector('p'); pr.classList.remove('pts'); pr.textContent = p.com;
+    e.querySelector('.mg').classList.remove('si'); e.querySelector('.rt').classList.remove('si');
+    e.querySelector('.mg span').textContent = fmt(p.l); e.querySelector('.rt span').textContent = fmt(p.rt); });
+}
+function espiar() { // el posteo más cercano a la zona de lectura queda resaltado
+  let raf = 0;
+  const f = () => { raf = 0; const c = cuerpo.getBoundingClientRect(), ref = c.top + c.height * .4; let m = 0, d = 1e9;
+    els.forEach((e, i) => { const r = e.getBoundingClientRect(), dd = Math.abs((r.top + r.bottom) / 2 - ref); if (dd < d) { d = dd; m = i; } });
+    els.forEach((e, i) => e.classList.toggle('on', i === m)); };
+  cuerpo.addEventListener('scroll', () => raf || (raf = requestAnimationFrame(f)), { passive: true }); f();
+}
+function ambiente() { // el feed sigue "vivo" mientras se navega
+  if (!document.hidden) { const i = Math.floor(Math.random() * POSTS.length); aviso(i, `${nom(i)} ${textos[Math.floor(Math.random() * textos.length)]}`);
+    barras.forEach((b) => gsap.to(b, { width: gsap.utils.random(25, 95) + '%', duration: 1.6, ease: 'power2.inOut' })); }
+  gsap.delayedCall(6 + Math.random() * 4, ambiente);
+}
+function liberar() {
+  if (libre) return; libre = true;
+  tl.kill(); vivos.forEach((t) => t.kill());
+  gsap.killTweensOf([rio, nuevos, ...barras, ...els.flatMap((e) => [...e.querySelectorAll('.op i, .com')])]);
+  const y = gsap.getProperty(rio, 'y') || 0; gsap.set(rio, { clearProps: 'transform' }); gsap.set(nuevos, { opacity: 0 });
+  estadoFinal(); cuerpo.classList.add('libre');
+  const h = location.hash.match(/^#post-(\d+)/), g = +sessionStorage.mura_y;
+  cuerpo.style.scrollBehavior = 'auto';
+  cuerpo.scrollTop = h && els[h[1] - 1] ? els[h[1] - 1].offsetTop - alto() * .1 : (VUELVE && g ? g : -y);
+  cuerpo.style.scrollBehavior = '';
+  espiar();
+  if (!pila.children.length) [3, 2, 1].forEach((i, k) => gsap.delayedCall(.4 + k * .35, () => aviso(i, `${nom(i)} ${textos[i % textos.length]}`)));
+  if (!VUELVE) toast('Ya podés explorar el feed ↕');
+  gsap.delayedCall(7, ambiente);
+}
+['wheel', 'touchstart', 'pointerdown'].forEach((t) => vent.addEventListener(t, liberar, { passive: true })); // tocar o scrollear salta la intro
+addEventListener('keydown', (k) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(k.key)) liberar(); });
+cuerpo.addEventListener('click', (ev) => {
+  const e = ev.target.closest('.post'); if (!libre || !e) return;
+  const b = ev.target.closest('.acc'), i = els.indexOf(e), p = POSTS[i], url = 'posts/post-' + (i + 1) + '.html';
+  if (!b) { sessionStorage.mura_y = cuerpo.scrollTop; window._clic = e; return; } // el <a> del posteo navega solo
+  if (b.classList.contains('cm')) { sessionStorage.mura_y = cuerpo.scrollTop; location.href = url + '#comentarios'; }
+  else if (b.classList.contains('sh')) { navigator.clipboard?.writeText(new URL(url, location.href).href); toast('Enlace copiado'); }
+  else { const k = b.classList.contains('mg') ? 'l' : 'rt', on = b.classList.toggle('si'); tick(b.querySelector('span'), p[k] + (on ? 0 : 1), p[k] + (on ? 1 : 0), .5); if (on && k === 'l') corazones(b); }
+});
+addEventListener('pageswap', (e) => { if (e.viewTransition && window._clic) window._clic.style.viewTransitionName = 'post-card'; }); // el posteo "viaja" a su página
+
+if (REDUCIDO || VUELVE) liberar();
 </script>
 </body>
 </html>
