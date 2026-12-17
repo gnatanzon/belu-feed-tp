@@ -1,4 +1,4 @@
-const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], fmt = (v) => new Intl.NumberFormat('es-AR').format(Math.round(v));
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], fmt = (v) => new Intl.NumberFormat('en-US').format(Math.round(v));
 function tick(el, a, b, d) { const o = { v: a }; gsap.to(o, { v: b, duration: d, ease: 'power2.out', onUpdate: () => el.textContent = fmt(o.v) }); }
 function corazones(btn) {
   const r = btn.getBoundingClientRect(), tpl = btn.querySelector('svg');
@@ -18,14 +18,14 @@ if (!calma) { // el posteo en sí lo anima la transición de vista; animamos lo 
 }
 const votos = [540, 310, 150]; let voto = -1;
 const barras = () => { const t = votos.reduce((a, b) => a + b); $$('.enc .op').forEach((o, k) => { const v = Math.round(votos[k] / t * 100); gsap.to(o.querySelector('i'), { width: v + '%', duration: 1, ease: 'power3.out', delay: voto < 0 ? .5 + k * .15 : 0 }); o.querySelector('em').textContent = v + ' %'; }); };
-if ($('.enc')) { barras(); $$('.enc .op').forEach((o, k) => o.addEventListener('click', () => { if (voto >= 0) return; voto = k; votos[k]++; o.style.fontWeight = 800; barras(); toast('¡Gracias por votar!'); })); }
+if ($('.enc')) { barras(); $$('.enc .op').forEach((o, k) => o.addEventListener('click', () => { if (voto >= 0) return; voto = k; votos[k]++; o.style.fontWeight = 800; barras(); toast('Thanks for voting!'); })); }
 $$('.accs .acc').forEach((b) => b.addEventListener('click', () => {
-  if (b.classList.contains('sh')) { navigator.clipboard?.writeText(location.href); toast('Enlace copiado'); }
+  if (b.classList.contains('sh')) { navigator.clipboard?.writeText(location.href); toast('Link copied'); }
   else if (b.classList.contains('mg') || b.classList.contains('rt')) { const s = b.querySelector('span'), n = b.classList.contains('mg') ? +b.dataset.l : +b.dataset.n, on = b.classList.toggle('si'); tick(s, n + (on ? 0 : 1), n + (on ? 1 : 0), .5); if (on && b.classList.contains('mg')) corazones(b); }
 }));
 function enviar() {
   const inp = $('#inp'), v = inp.value.trim(); if (!v) return;
-  const d = document.createElement('div'); d.className = 'cm'; d.innerHTML = '<div class="av" style="background:#713B4B">Vos</div><div><p><b>Vos</b></p><small>ahora</small></div>';
+  const d = document.createElement('div'); d.className = 'cm'; d.innerHTML = '<div class="av" style="background:#713B4B">You</div><div><p><b>You</b></p><small>now</small></div>';
   d.querySelector('p').append(document.createTextNode(v)); $('.cmts').append(d); inp.value = '';
   gsap.from(d, { y: 20, opacity: 0, scale: .96, duration: .6, ease: 'back.out(1.6)' });
 }

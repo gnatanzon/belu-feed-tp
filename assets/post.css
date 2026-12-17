@@ -50,3 +50,12 @@ h2.sec{font:700 12px var(--f-m);letter-spacing:.14em;text-transform:uppercase;co
 .toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:28px;background:var(--acento);color:#fff;font:600 14px var(--f-x);padding:9px 20px;border-radius:999px;opacity:0;pointer-events:none;z-index:60}
 a.acc{color:inherit;text-decoration:none}
 @view-transition{navigation:auto}
+
+#prog{position:fixed;top:0;left:0;right:0;height:3px;background:var(--acento);transform:scaleX(0);transform-origin:left;z-index:70}
+.hilo{padding-top:2px}.tw{position:relative;display:flex;gap:14px;padding-bottom:26px}.tw .av{flex:none;position:relative;z-index:1}
+.tw::before{content:'';position:absolute;left:21px;top:48px;bottom:2px;width:2px;background:var(--linea);transform:scaleY(0);transform-origin:top;transition:transform .9s ease .25s}
+.tw.vis::before{transform:scaleY(1)}.tw:last-child{padding-bottom:6px}.tw:last-child::before{display:none}
+.tw .bd{flex:1;min-width:0}.tw .meta{display:flex;align-items:center;gap:8px;font:500 13px var(--f-m);color:var(--tinta3);flex-wrap:wrap}.tw .meta b{font:700 15px var(--f-x);color:var(--tinta)}
+.tag{font:700 11px var(--f-m);letter-spacing:.1em;color:var(--acento);background:var(--acento-c);border-radius:6px;padding:2px 7px}
+.tw p{font:400 19px/1.6 var(--f-t);margin-top:6px}.tw.main p{font:700 clamp(22px,3.4vw,28px)/1.3 var(--f-t)}
+.tw .red{margin-left:auto}
