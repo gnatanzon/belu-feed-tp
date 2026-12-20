@@ -27,6 +27,10 @@
 .fact{margin-top:12px;border-left:3px solid var(--c);background:var(--papel2);border-radius:0 10px 10px 0;padding:9px 12px;font:400 14px/1.5 var(--f-x);color:var(--tinta3)}.fact small{display:block;font:700 10px var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--c);margin-bottom:2px}.fact cite{display:block;font:500 11px var(--f-m);margin-top:3px}
 .eb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.eb button,.ctl button{font:600 14px var(--f-x);border:1px solid var(--linea);background:var(--papel2);color:var(--tinta);border-radius:999px;padding:8px 16px;cursor:pointer;transition:transform .25s,border-color .25s,opacity .3s}.eb button:hover,.ctl button:hover:not(:disabled){transform:translateY(-3px);border-color:var(--acento)}
 .dot{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;left:50%;top:40px}
+.sc{font:700 11px var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--acento);margin-bottom:6px}.cx{scroll-margin-top:80px}
+.chr.soon{opacity:.55;border-top-style:dashed;cursor:default}.chr.soon .seen{font-style:normal;text-transform:uppercase;letter-spacing:.06em}
+.ban{margin-top:12px;border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--c) 14%,var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,var(--linea));font:600 14px/1.45 var(--f-x)}
+.eb button.pri{background:var(--acento);color:#fff;border-color:var(--acento)}.eb button:disabled{opacity:.45;cursor:default}.opt{line-height:1.5;font-weight:500}
 /* sticky controls + stepper */
 .ctl{position:sticky;bottom:14px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--linea);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 16px 34px -18px #13202F80}.ctl button:disabled{opacity:.3;cursor:default}
 .steps{display:flex;gap:6px;flex:1;min-width:190px}.steps div{flex:1;font:600 10px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--tinta3);transition:color .4s}.steps div i{display:block;height:5px;border-radius:3px;background:var(--linea);margin-bottom:4px;position:relative;overflow:hidden}.steps div i::after{content:'';position:absolute;inset:0;background:var(--acento);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.steps div.on{color:var(--tinta)}.steps div.on i::after{transform:scaleX(1)}
@@ -43,125 +47,296 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script>
 /* =====================================================================
    EDIT HERE — the whole adventure lives in this one object.
-   The four sections of the story map to four fields:
-     1) CHOOSE A CHARACTER ... characters[]  (name, role, initials, color, blurb)
-     2) SCENARIO ............. node.scene     (text shown when the node opens; HTML allowed; optional)
-     3) CHOOSE AN OPTION ..... node.question + node.options[]  (each option: label, hint, next = id of another node)
-     4) FINAL CARD ........... node.final     (tone: 'good' | 'mixed' | 'bad', tag, title, text, fact, source)
-   A node has EITHER options (+ optional scene/question) OR a final card.
-   Want a longer story? Point an option's `next` at another node that has its own options.
-   Add a character: copy a block inside characters[] and change the ids.
+   HOW IT WORKS
+   • characters[]  → the "choose a character" cards. Add `soon:true` to show a locked card (remove it, and add nodes, to unlock).
+   • nodes{}       → scenes. A node is: label (e.g. '1a'), scene (HTML allowed), question, options[].
+   • options[]     → each answer:
+        label    full text of the answer (shown on the button)
+        short    optional shorter text for the "You" comment
+        tone     'bad' (red) | 'mixed' (yellow) | 'good' (green)  → colour of the result card (hidden until chosen)
+        outcome  what happens to Nicco
+        why      the explanation ("Why is this wrong?" / "Why does it work?"). Optional: leave it out to hide the box
+        banner   optional: replaces the default message at the bottom of the result card
+        next     id of the next node → the story keeps going
+        end      if there is no `next`, how it ends:
+                 'deadend' (go back and think again) | 'lost' | 'over' | 'switch' | 'inconclusive' | 'win'
+        switchTo id of a character to continue with (used by 'over' and 'switch')
+   • Answers are shuffled on screen (ui.shuffleOptions) so colours can't be guessed by position.
    ===================================================================== */
 const ADVENTURE = {
   ui: {
     intro: 'Everyone around Nicco had a choice. <b>Pick a character</b> and see what changes.',
     stages: ['Character', 'Scenario', 'Choice', 'Outcome'],
-    typingMs: 900,
-    colors: { good: '#4FAE75', mixed: '#D9A21B', bad: '#EC5F4A' }
+    typingMs: 900, nextDelayMs: 1500, shuffleOptions: true,
+    colors: { good: '#4FAE75', mixed: '#D9A21B', bad: '#EC5F4A' },
+    tags: { bad: 'Dead end', mixed: 'Partial path', good: 'Pathway-changing' },
+    whyLabels: { bad: 'Why is this wrong?', mixed: 'Why only partly?', good: 'Why does it work?' },
+    banners: {
+      deadend: 'Dead end: radicalisation continues as it was before. Go back and think again of your answer.',
+      mixedNext: 'Yellow path: not everything is lost. Keep playing.',
+      goodNext: 'Green path: vulnerability is reduced but still not everything is saved, radicalisation does not depend on a single decision or moment. Keep playing.',
+      lost: 'YOU LOST THE GAME AND NICCO STILL RADICALISED',
+      over: 'GAME IS OVER. Did Nicco radicalise? Turn to see what Marco (social worker) did to discover it.',
+      switch: 'Keep playing as Marco, the youth social worker, to follow what happens next.',
+      inconclusive: 'Inconclusive: this shows why Meso youth hubs and Micro/psychological continuity are still needed.',
+      win: 'Nicco did not radicalise. But is an individual (micro) victory enough?'
+    }
   },
   characters: [
-    { id: 'teacher', name: 'The Teacher', role: 'Italian teacher at the liceo', initials: 'T', color: '#6B4E9B', blurb: 'Underpaid, 28 students, one quiet kid.', start: 'start',
+    { id: 'roberto', name: 'Roberto', role: 'Nicco’s teacher · micro', initials: 'R', color: '#6B4E9B', blurb: 'One classroom, one kid, and the power to sign (or not sign) his withdrawal papers.', start: 'n1a',
       nodes: {
-        start: { scene: 'You teach Italian at a liceo in the nearest big town. Nicco, new this year, used to hand in the best essays. Now his grades are dropping, he spends every break on his phone, and some boys joke about his Italian. You are tired, and nobody pays you extra for this. Today he sits alone again.',
+        n1a: { label: '1a',
+          scene: 'You see that Nicco’s being mocked because he is from a small town and his surname. He barely answers in class, it is noticeable that he is not sleeping and you see him spending most of the class on his phone while his grades go down. One day you hear that he is dropping out of school and you have to sign his withdrawal papers.',
           question: 'What do you do?',
           options: [
-            { label: 'Stay after class and ask how he is, then bring in the school counsellor', hint: 'Slower, and it costs you time', next: 'teacher_a' },
-            { label: 'Tell yourself it is not your job and keep teaching', hint: 'Faster, and nobody blames you', next: 'teacher_b' } ] },
-        teacher_a: { final: { tone: 'good', tag: 'A path opens', title: 'Somebody noticed',
-          text: 'He barely talks at first. But the counsellor connects him with a small group that meets after school, and a mentor who asks about his games instead of his grades. He stays in school. It is not a miracle, just one adult who looked up.',
-          fact: 'Projects like Educating to differences and BULLOUT train school staff in exactly this. Practitioners call them admirable, but isolated and short-term funded.', source: 'Antonelli, Rosato & Sodano (2023)' } },
-        teacher_b: { final: { tone: 'bad', tag: 'The same road', title: 'Another drop out',
-          text: 'By spring he stops showing up. Nobody follows up. In his own words, he was “just one more drop out to the system”.',
-          fact: 'Italy has no national prevention strategy. School pilots in Milan, Turin and Reggio Emilia exist, but remain isolated attempts.', source: 'Antonelli, Rosato & Sodano (2023)' } }
-      } },
-    { id: 'father', name: 'The Father', role: 'Born abroad, long shifts at the hospital', initials: 'F', color: '#A3342A', blurb: 'Long hours, a son you barely see.', start: 'start',
-      nodes: {
-        start: { scene: 'You work long shifts at the hospital and you were not born in Italy. Your son left school and spends his days at the computer. Tonight you walk past his door and hear him laughing with people you have never met. You are angry, and a little scared.',
-          question: 'What do you do?',
+            { tone: 'bad', end: 'deadend',
+              short: 'Sign his papers and wish him well.',
+              label: 'While you have noticed he is not doing okay, a lot of kids in Italy drop out of school, in particular from Liceo Scientifico. At the end of the day, you are just a professor not a social worker… you sign his papers and wish him well for his future.',
+              outcome: 'Nicco drops out into an in nero Tabacchi shift with five unsupervised hours a day on his phone/computer, deepening his isolation. Radicalisation continues.',
+              why: 'Drawing from the Socio-Economic approach, leaving school dropout unaddressed, especially among young males from scarce-resource households, removes the primary protective space for civic inclusion (PVE-conducive policy) and pushes youth into unstructured environments where grievances fester.' },
+            { tone: 'mixed', next: 'n2a',
+              short: 'Ask why, then talk to the principal.',
+              label: 'You ask Nicco why he is dropping out and he tells you that he does not like the school and much prefers being on his computer and “self-learning”. When you ask what kind of content he is seeing on his computer he describes shooting games. You talk to the principal and voice your concern that you might be witnessing early stages of radicalisation.',
+              outcome: 'Nicco feels surveilled and betrayed, he told you all of that because he tried to trust you. He leaves school anyways and searches for people who “understand” him online.',
+              why: 'While this might look like the logical thing to do, co-opting schools into reporting spaces entrenches stigmatisation and drives questioning adolescents underground. This option might have been good combined with Macro/Meso responses: educators need non-punitive referral pathways to health and social services rather than automatic authority reporting.' },
+            { tone: 'good', next: 'n2b',
+              short: 'Ask why, then offer to show him school is not that bad.',
+              label: 'You ask Nicco why he is dropping out and he tells you that he does not like the school and much prefers being on his computer and “self-learning”. When you ask what kind of content he is seeing on his computer he describes shooting games. Instead of going to the principal you ask Nicco to give you an opportunity to show him that school is not that bad. The next day you organise a gamified class to openly discuss media literacy and invite the class to an open dialogue. Other students appreciate how good Nicco is at gaming and invite him to play at their house after school.',
+              outcome: 'Nicco decides that maybe school is not that bad if there are spaces where he can talk about his interests. He accepts the invitation of his classmates.',
+              why: 'Critical thinking was approached in a way that Nicco understands, and open debate demonstrates that there is space for self-expression in class.' } ] },
+
+        n2a: { label: '2a',
+          scene: 'You keep thinking about your initial reaction to Nicco opening up to you. You end up seeing him working at a Tabacchi even though he is just 15. You are taken aback and realise that you reporting him just pushed him away. You decide to reach out to Marco (meso-level character), the municipal social worker.<br><br>Marco decided to call Nicco’s mom. She tells him that both her and her husband work very long hours at the hospital as nurses and did not notice that Nicco was not doing okay. Nicco’s father is furious about him dropping out of school.',
+          question: 'How can you try and re-engage Nicco before his online isolation hardens?',
           options: [
-            { label: 'Sit next to him and ask him to show you the game', hint: 'Awkward, but you see who he talks to', next: 'father_a' },
-            { label: 'Give him an ultimatum: a job by the end of the month, or out', hint: 'Firm, and it feels like parenting', next: 'father_b' } ] },
-        father_a: { final: { tone: 'good', tag: 'A path opens', title: 'You were in the room',
-          text: 'You do not understand the game, but he lights up explaining it. You learn the names of his online friends. When a joke about “replacement” shows up on his screen months later, you are there to ask what he thinks about it, and to answer.',
-          fact: 'In hybrid cases, fascination with performative violence often precedes ideology, and it grows in games, chats and online communities.', source: 'Marone (2026); Europol (2025)' } },
-        father_b: { final: { tone: 'bad', tag: 'The same road', title: 'A job, and still alone',
-          text: 'He finds a low-paying job “in nero” and spends the shift on his computer. You stop paying attention, and so does everyone else.',
-          fact: 'Minors are now a large share of cases: 41% of counter-terrorism operations in 2025, up from 27% in 2023.', source: 'DIS (2026)' } }
-      } },
-    { id: 'classmate', name: 'The Classmate', role: 'Sits two rows behind him', initials: 'C', color: '#B9821A', blurb: 'You never said a word to him.', start: 'start',
-      nodes: {
-        start: { scene: 'The class is mostly girls. A few boys keep saying Nicco’s town is poor and full of immigrants, and that his Italian is not good enough. His only non-Italian thing is his surname. Nobody has spoken to him in weeks. At lunch he is alone again, and you are holding your tray.',
-          question: 'Where do you sit?',
+            { tone: 'bad', end: 'deadend',
+              short: 'Step back and let Marco handle it.',
+              label: 'Step back and let Marco handle it through formal municipal truancy/risk monitoring, since Nicco is no longer your student, your responsibility ends.',
+              outcome: 'Without a familiar, non-punitive adult bridge, Nicco ignores the social worker’s formal letters, retreats into incels101 and accelerationist chats during his Tabacchi shifts, and buys into “Great Replacement” narratives.',
+              why: 'Purely administrative or surveillance-oriented monitoring treats the youth as a risk object (explained by the youth approach) rather than a person, reinforcing the exact alienation and distrust that drove him out of school. Research on youth online radicalization shows that social isolation and digital dependency accelerate recruitment when no trusted offline support remains.' },
+            { tone: 'mixed', end: 'switch', switchTo: 'marco',
+              short: 'Invite him for an informal coffee at the youth center.',
+              label: 'You and Marco invite Nicco for an informal coffee at a local youth center to apologize for going to the principal and offer him a non-judgmental space to talk.',
+              outcome: 'Nicco appreciates the gesture and vents about feeling mocked at school, but he still has to keep his Tabacchi shift because of his father’s ultimatum, and at night, he goes right back to the online forums where he gets status and belonging.',
+              why: 'Repairing interpersonal trust is essential, because judgmental or oppositional responses push questioning youth further into extremist spaces. However, Micro/Meso outreach alone cannot fix structural pressures: without Macro/Meso vocational alternatives, family-inclusive support, and digital diversion inside the platforms he uses, the underlying quest for significance and economic/masculinity stress remain untouched.' },
+            { tone: 'good', end: 'switch', switchTo: 'marco',
+              short: 'Build a multi-level care plan with Marco.',
+              label: 'You coordinate with Marco to link Nicco into a multi-level care plan (school psychologist + municipal youth hub), propose a part-time vocational track to ease his father’s pressure. Moreover you show him the research you have been doing on online gaming where you have discovered communities that are coordinating around other types of games.',
+              outcome: 'Nicco’s father backs off once he sees a structured vocational path, and Nicco gains an offline-and-online peer community that doesn’t rely on grievance forums.',
+              why: 'This could be a non-punitive referral pathway (youth approach) connecting educators to multidisciplinary health and social services (psychological approach) rather than police reporting, paired with universal anti-dropout/vocational support (Socio-economic approach) and trust-based peer communities in gaming ecosystems. An early Yellow misstep at the Micro level is recoverable when Micro and Meso actors coordinate around the youth’s actual needs.' } ] },
+
+        n2b: { label: '2b',
+          scene: 'Your gamified media-literacy class worked: Nicco didn’t drop out, and two classmates invited him to play at their house after school. However, two weeks later, you notice he is still exhausted in class, apparently he is still spending lots of hours at night on Discord/forums. During a group discussion on gender equality, he mutters that “Italian women today are too woke and hate men” and you overhear him joking about a far-right meme that his online friends sent him.',
+          question: 'Nicco is less isolated at school, but he is still embedded in the online manosphere and testing out polarizing ideas in class. How do you respond?',
           options: [
-            { label: 'Next to Nicco', hint: 'Some people might notice', next: 'class_a' },
-            { label: 'With the boys, and laugh at the joke', hint: 'Easy, safe, forgettable', next: 'class_b' } ] },
-        class_a: { final: { tone: 'good', tag: 'A path opens', title: 'One friend is enough',
-          text: 'It is a boring lunch about nothing. But he has someone at school now, and he does not need his online friends to be his “only source of socialization”.',
-          fact: 'Peer-level prevention is the missing layer: Italy’s national plan on Youth, Peace and Security includes Youth Mediation Units (Action 10), but it still has no dedicated domestic funding.', source: 'CIDU (2026)' } },
-        class_b: { final: { tone: 'bad', tag: 'The same road', title: '“So weird”',
-          text: 'The joke gets a laugh. A few weeks later he is gone from the class list, and the online friends are the ones who stay.',
-          fact: 'Lack of belonging is where recruitment starts: second generations left out of full rights and facing social hostility are more vulnerable to propaganda.', source: 'Beccaro & Bonino (2022)' } }
-      } },
-    { id: 'mp', name: 'The Legislator', role: 'Member of Parliament', initials: 'L', color: '#1C5A97', blurb: 'Three bills died. Will the fourth?', start: 'start',
-      nodes: {
-        start: { scene: 'You sit on the committee that handles security. Three bills to create a national prevention centre have already failed, and all of them only talked about jihadist extremism. Meanwhile, the cases are getting younger: kids aged 12 to 17 with mixed ideologies, most of them Italian citizens. Today you can only push one proposal.',
-          question: 'Where do you spend your political capital?',
+            { tone: 'bad', end: 'deadend',
+              short: 'Shut him down in front of the class.',
+              label: 'Shut him down immediately in front of the class, tell him misogynistic or extremist jokes are unacceptable, and ban gaming references from your classroom.',
+              outcome: 'Humiliated in front of the very classmates who had just started inviting him over, Nicco shuts down, pulls away from his new offline friends, and turns back to online forums that validate his anger.',
+              why: 'Research on r/IncelExit and r/ExRedPill shows that aggressive, judgmental, or purely oppositional reactions push questioning young men further into extremist echo chambers. Suppressing controversial adolescent questioning in school drives those views underground instead of building critical thinking skills and resilience.' },
+            { tone: 'mixed', next: 'n3a',
+              short: 'Keep the class calm and talk to him privately.',
+              label: 'Keep the classroom calm and after class, pull Nicco aside privately to explain why “anti-woke” and far-right memes are factually wrong and harmful, and encourage him to hang out more with his school friends. His female classmates feel very distraught by what happened in class. Now the classroom is newly divided.',
+              outcome: 'Nicco nods and stops making those comments in your class, but at home, while his parents work late, he keeps scrolling mirror forums and encrypted chats where algorithms feed him increasingly radical content.',
+              why: 'Facts and counter-arguments in a one-on-one chat do not neutralise the emotional and identity pull of online communities, especially when adolescents are drawn by aesthetics, belonging, and grievances around masculinity. This option calls for Meso/Gender intervention: classroom dialogue must be reinforced by “men-streaming” mentorship and online diversion inside the digital spaces where he spends his evenings. Moreover, he needs to start also hanging out with his girl school mates who until now have been outside of the picture.' },
+            { tone: 'good', next: 'n3b',
+              short: 'Turn it into an open critical-thinking exercise.',
+              label: 'Turn his comment into an open, non-judgmental critical-thinking exercise in class and include the views of female classmates who explain why incels are weaponising feminism; they explain they are not rejecting men, they are rejecting sexism. Coordinate with the school’s youth mentor and his parents to introduce “men-streaming” peer mentorship and digital-literacy tools at home.',
+              outcome: 'Rather than feeling policed, Nicco hears peers challenge manosphere myths in a safe environment, while his father receives practical guidance on how to challenge sexism at home, and Nicco joins a mentored boys’ workshop on masculinity and status. One of his female classmates approaches him after class and tells him that he should engage with women more and recommends that he watch Adolescence.',
+              why: 'This combines Macaluso’s (2016) model of schools as safe laboratories for open debate and critical thinking with Ezekilov’s (2017) “men-streaming” approach: engaging young men without judgment to deconstruct rigid masculinity norms and build constructive belonging, alongside family-inclusive digital safeguarding. It shows that even after a Green start, sustained prevention requires chaining classroom inclusion with gender-sensitive and family/digital support.' } ] },
+
+        n3a: { label: '3a',
+          scene: 'While you thought you were doing the good thing by pulling Nicco aside and telling him his anti-woke and far-right comments were wrong, female students feel unheard and rather uncomfortable around Nicco and the other male students that did not call out his sexist attitude. You now have a divided classroom and Nicco is still scrolling incel forums.',
+          question: 'The next week, several female students tell you the classroom no longer feels safe and that boys are repeating manosphere jokes in the hallways. How do you address the gender divide without pushing Nicco deeper into his online echo chambers?',
           options: [
-            { label: 'A national prevention and exit centre that covers every strand', hint: 'Slow, expensive, no headlines', next: 'mp_a' },
-            { label: 'One more offence in the Penal Code', hint: 'Fast, popular, easy to vote for', next: 'mp_b' } ] },
-        mp_a: { final: { tone: 'mixed', tag: 'A path opens, slowly', title: 'The long way round',
-          text: 'It takes years. But schools, prisons and local services finally have one place to call, for every kind of extremism, and young people leaving violence have a way back.',
-          fact: 'Italy already has pieces of this: the YPS plan (2026–2029) lists school peace education (Action 11) and restorative-justice exit paths (Action 15), but has no dedicated domestic funding and sits under the Foreign Ministry.', source: 'CIDU (2026); Gaudino (2026)' } },
-        mp_b: { final: { tone: 'bad', tag: 'The same road', title: 'It passes in a week',
-          text: 'The law goes through. It does not reach a 12-year-old, who cannot be prosecuted. The system gets one more tool for suspects, and still nothing for pathways.',
-          fact: 'Law 80/2025 criminalised possession of weapons-making propaganda. Under-14s lack criminal responsibility, and juvenile “messa alla prova” is used ad hoc.', source: 'Gaudino (2026); Marone (2026)' } }
+            { tone: 'bad', end: 'lost',
+              short: 'Enforce zero tolerance and ban the topics.',
+              label: 'Enforce a strict zero-tolerance rule and ban all discussion of gender, feminism, or internet culture in class and punish any student who makes an edgy joke.',
+              outcome: 'The classroom goes silent on the surface, but resentment hardens. The girls feel the underlying hostility was swept under the rug, while Nicco feels vindicated in his belief that institutions censor men and dives deeper into encrypted accelerationist chats.',
+              why: 'Suppressing contested topics in school drives adolescent questioning underground rather than building resilience. Research on manosphere exit communities also shows that purely punitive or oppositional responses push questioning young men further into extremist echo chambers.' },
+            { tone: 'mixed', end: 'over', switchTo: 'marco',
+              short: 'Give a mandatory lecture on gender equality.',
+              label: 'Hold a mandatory teacher-led lecture on gender equality and online misogyny, calling out the boys’ behavior while reassuring the girls that you take it seriously.',
+              outcome: 'The female students appreciate that you finally spoke up publicly, and classroom tension eases slightly. However, Nicco tunes out the lecture as “woke preaching,” and because nothing changed at home or in his late-night gaming spaces, he keeps drifting toward Great Replacement narratives online.',
+              why: 'Top-down moralising lectures rarely change behavior when young men feel alienated and are seeking status and belonging online. Without Meso peer-led digital diversion and “men-streaming” spaces where boys can unpack masculinity without judgment, classroom instruction alone cannot interrupt his radicalisation.' },
+            { tone: 'good', end: 'win',
+              short: 'Facilitate an open dialogue, a workshop and a meeting with his parents.',
+              label: 'Facilitate a structured, open dialogue where female students share how manosphere rhetoric affects them, invite a local youth mentor to run a “men-streaming” workshop with the boys and girls, and have a meeting with Nicco’s parents to discuss how they can help him at home.',
+              outcome: 'The girls regain agency and feel heard, while Nicco hears his own peers, not just an authority figure, challenge misogynistic tropes. With his parents engaged at home and a mentored boys’ group offline, Nicco starts losing interest in his late-night grievance forums, instead he starts blogging about his experience on how he almost fell down a rabbit hole of radicalisation.',
+              why: 'He was turned away from radicalisation given the new critical skills he gained in class and support from his teacher, peers and parents. Nicco did not radicalise, but is an individual (micro) victory enough?' } ] },
+
+        n3b: { label: '3b',
+          scene: 'Your open classroom dialogue worked, and Nicco joined the school’s mentored boys’ workshop. After class, one of his female classmates approaches you and suggests: “Maybe the whole class should watch Adolescence together and open up a real discussion… It shows how boys get pulled into that online stuff. It is more normal than you think Prof.”<br><br>You screen Adolescence for the class. Afterward, the room is quiet, some students are crying, while a few boys laugh nervously to deflect, and Nicco stares at his desk, visibly uncomfortable because he recognizes himself in the story.',
+          question: 'How do you guide this moment so it leads to real disengagement?',
+          options: [
+            { tone: 'bad', end: 'deadend',
+              short: 'Point out the warning signs and nudge the discussion toward Nicco.',
+              label: 'Point out how obvious the warning signs in the show were, and subtly direct the discussion toward students who “spend all night on Discord” so Nicco gets the message.',
+              outcome: 'Recognizing himself as the implied target, Nicco feels exposed and humiliated in front of his classmates. He withdraws from the boys’ workshop, stops talking to the girls who tried to include him, and goes back to his online group where no one judges him.',
+              why: 'Judgmental or shaming counter-narratives alienate individuals at the exact moment they are beginning to question their beliefs, pushing them back toward extremist validation.' },
+            { tone: 'mixed', end: 'inconclusive',
+              short: 'Praise the class and let the conversation wrap up.',
+              label: 'Praise the class for a thoughtful discussion about online harms, let the conversation wrap up naturally, and assume Nicco’s discomfort means he has “seen the light.”',
+              outcome: 'Nicco reflects on the episode that afternoon and deletes one forum app. A week later, after an argument with his father about grades and the future, he feels the same loneliness and re-downloads Discord.',
+              why: 'Exiting the manosphere is not a simple, linear, or guaranteed process. Even when a young person begins questioning extremist ideas, leaving without sustained relational and psychological support reopens the existential vacuum: loneliness, low self-esteem, and the search for belonging that drew them in.' },
+            { tone: 'good', end: 'win',
+              short: 'Run a peer-led debrief and connect him with support.',
+              label: 'Follow the screening with a peer-led debrief where students discuss loneliness and online pressure without shaming, then connect Nicco with the school psychologist and a pro-social peer group (and involve his father) to replace what the forums gave him.',
+              outcome: 'Seeing that his classmates, girls included, understand the loneliness behind the anger without excusing the sexism, Nicco opens up to his mentor after class. He steps away from his old Discord servers for good, knowing he has real support offline. He instead decides to open a blog and talk about how he realised he almost radicalised. Still he notices that there are so many other people that are radicalised…',
+              why: 'Compassionate, positive interactions with women and peers that challenge manosphere tropes are often decisive in helping young men reflect on and leave misogynistic beliefs. Pairing that peer-led openness with psychological support and pro-social belonging provides the functional replacement needed to move from temporary doubt to lasting disengagement. Nicco disengaged but he realises that it is not just an individual problem…' } ] }
+      } },
+    { id: 'marco', name: 'Marco', role: 'Youth Social Worker · meso', initials: 'M', color: '#B9821A', blurb: 'Municipal services, families and youth hubs.', start: 'm1',
+      nodes: {
+        m1: { label: '1',
+          scene: 'You get a call from Nicco’s high school teacher Roberto, an old friend of yours. He tells you he recently spotted 15-year-old Nicco working at a Tabacchi after he dropped out. Roberto thinks that reporting his gaming habits to the principal broke his trust and pushed him away. You call Nicco’s mother. Exhausted, she explains that both she and her husband work long shifts as hospital nurses and never realised how isolated Nicco had become. Now his father is furious about the dropout and has given him an ultimatum to work. You made initial contact with Nicco during a coffee with him and Roberto.',
+          question: 'Nicco’s family is overwhelmed, he distrusts school authorities, Roberto is not his teacher anymore and his municipality has no formal national P/CVE protocol. How do you initiate your intervention as a municipal social worker?',
+          options: [
+            { tone: 'bad', end: 'deadend', short: 'Open a formal truancy file and notify the police.',
+              label: 'Open a formal municipal truancy and “at-risk youth” administrative file, send a standard summons letter to the family, and notify local police to keep an eye on him.',
+              outcome: 'Nicco ignores the formal letters, feels even more surveilled than he did at school, and retreats completely into incels101 and accelerationist chats during his Tabacchi shifts, sinking into “Great Replacement” narratives.',
+              why: 'Treating an adolescent as a “risk object” through formal administrative monitoring or police flagging reinforces the exact alienation and distrust that drove him out of school. As the Youth Approach highlights, labeling and surveillance push questioning youth underground rather than addressing their unmet emotional and social needs.' },
+            { tone: 'mixed', next: 'm2a', short: 'Invite Nicco and his mother to an intake meeting and a short workshop.',
+              label: 'Invite Nicco and his mother to your social-services office for an intake meeting and enroll him in a short-term municipal civic-education workshop.',
+              outcome: 'Nicco’s mother feels relieved to finally be heard, and Nicco appreciates that you aren’t lecturing him. However, his father still insists he keep the Tabacchi job, the short-term workshop ends after a few weeks without follow-up, and every night Nicco goes right back to his gaming and Discord servers where his online friends are his only real community.',
+              why: 'Relying on isolated, short-term municipal workshops shows that local initiatives show goodwill but lack continuity, structural backing, and integration across actors. From a Sociological perspective, the meso level (family, neighborhood, youth centers, online networks) shapes whether individuals find belonging; a single office visit cannot compete with the daily pull of an online peer group unless digital spaces, peer mentors, and economic/vocational alternatives are brought in.' },
+            { tone: 'good', next: 'm2b', short: 'Invite him for coffee at the youth hub and bring in a young graduate.',
+              label: 'You invite Nicco for coffee at the local youth hub where you volunteer near his house. You talk about engaging Nicco in a part-time vocational training program to keep his father’s demands at ease. After Nicco leaves, you call a young graduate you met a couple of weeks ago and ask him whether he would like to talk to Nicco about the gaming spaces he is involved in.',
+              outcome: 'Seeing a structured vocational path, Nicco’s father eases his pressure, and his parents also talk to the social worker to understand where they can improve. Nicco starts showing up at the youth hub twice a week where he meets once with the younger social worker, with whom he had a relaxed conversation about gaming; Nicco does not play the same games as the social worker.',
+              why: 'Sociological and socio-economic approaches show that offering a universal, non-stigmatizing vocational path gives Nicco a stake in his future, while using trusted local actors and peer messengers, who carry credibility adults rarely achieve, begins building an offline alternative to his online echo chamber.' } ] },
+
+        m2a: { label: '2a',
+          scene: 'A few weeks later, the municipal civic-education workshop ends with no funded follow-up. Because Nicco’s father still insists he keep his Tabacchi shift, Nicco spends every night back on his computer. One evening, you come across a news article that says that incels101, the forum where Nicco’s online friend sent him anti-feminist memes, was just shut down by authorities. The article warns that as this site was closed, many others emerged. You find Nicco’s user on these mirror sites and see he is sharing “Great Replacement” memes with his gaming group.',
+          question: 'Your short-term workshop was only a temporary patch, and taking down the forum only pushed Nicco into deeper echo chambers. How do you respond now?',
+          options: [
+            { tone: 'bad', end: 'deadend', short: 'Request faster takedowns and forward his name to the cyber police.',
+              label: 'Request faster automated takedowns across the mirror sites and forward Nicco’s name to police cyber units for monitoring, without re-engaging his family.',
+              outcome: 'The posts are removed, but Nicco simply moves onto encrypted Telegram and Discord channels with his gaming peers, buys into “Great Replacement” narratives, and starts looking into buying a weapon “for safety.”',
+              why: 'Under EU Regulation 2021/784 (implemented in Italy via Legislative Decree 107/2023), authorities can rapidly remove terrorist content online. However, takedowns act on content, not demand: without human outreach and alternative belonging, youth simply migrate to decentralized or encrypted platforms.' },
+            { tone: 'mixed', end: 'switch', switchTo: 'anna', short: 'Run another one-off workshop and apply for a small grant.',
+              label: 'Call Nicco to set up another one-off municipal workshop on online hate speech and apply for a small regional project grant, while leaving Nicco’s Tabacchi shift and late-night gaming untouched.',
+              outcome: 'Nicco shows up once out of politeness. Without stable funding, a vocational alternative to ease his father’s ultimatum, or trained digital outreach, the grant dries up and Nicco slips right back into his nighttime Discord circle.',
+              why: 'A single social worker cannot outlast short-term project grants or regulate online ecosystems alone. Turn to Anna (Macro) to unlock national funding, all-ideologies P/CVE coordination, and structural youth support.',
+              banner: 'Structural ceiling: a single social worker cannot do this alone. Go to Anna’s macro pathway.' },
+            { tone: 'good', end: 'switch', switchTo: 'anna', short: 'Convene a contact circle with his parents and a peer mentor.',
+              label: 'Convene a local “contact circle” with Nicco’s parents, a municipal psychologist, and your youth hub: set up a local part-time vocational track to ease his father’s pressure, give both parents practical “resilient parenting” tools for navigating his gaming life, and pair Nicco with a trained peer mentor inside the digital and gaming spaces he actually uses.',
+              outcome: 'Satisfied by the vocational track, Nicco’s father eases his ultimatum, and his parents start engaging with his online world rather than working blind. Backed by empathetic peer feedback in gaming spaces and real offline support, Nicco steps away from the mirror forums. Still, how long can you maintain this support without funding?',
+              why: 'Radicalization is interrupted here at the Meso level but not yet at the Macro level. Without national coherent legislation, your local network remains an isolated victory built on personal goodwill that could collapse once project funds run out, leaving teens in neighboring towns unprotected. Turn to Anna (Macro) to anchor this work in national policy and finish interrupting radicalization across all three levels.',
+              banner: 'Meso pathway interrupted: how long can you maintain this support without funding? Turn to Anna.' } ] },
+
+        m2b: { label: '2b',
+          scene: 'Nicco is showing up at the youth hub twice a week, his father has eased his pressure, and his parents are talking with you between hospital shifts. You still have not approached his online behaviour. One evening, that graduate who has been trying to understand the forums where Nicco socialises comes across Nicco’s profile: Nicco’s online friends have been pushing “Great Replacement” narratives, and Nicco just posted, and deleted two hours later, a photo of a newly bought gun with the caption “Look what I got losers.”',
+          question: 'Nicco has crossed into high-risk behavior with a weapon, even though he is already engaging with your youth hub. How do you coordinate with police, his family, and local services right now?',
+          options: [
+            { tone: 'bad', end: 'deadend', short: 'Maybe the gun is fake: wait until the next time you see him.',
+              label: 'Maybe the gun is fake. You do not alert anyone and decide you will bring it up next time you see him at the youth hub.',
+              outcome: 'Nicco goes to the train station where the police checks Nicco’s ID and lets him off after seeing he is Italian. Left unchecked with the gun in his backpack, Nicco boards the train, snaps at a Black passenger speaking on the phone, and is arrested after brandishing the weapon, leading to 3 years in juvie and two years in a prison where fear silences him without changing his beliefs.',
+              why: 'Treating online weapon posts as harmless misses the final window before an offline act. Once Nicco reaches the train station, a policing model over-reliant on non-citizen administrative expulsions (Law 155/2005) and “foreign threat” stereotypes misses an Italian-born citizen teen during a routine ID check.' },
+            { tone: 'mixed', end: 'inconclusive', short: 'Report the post to the police as a security threat.',
+              label: 'You immediately report the post to police as a standalone security threat and ask them to be of help.',
+              outcome: 'The police start locating Nicco and when they see that a couple of hours later he leaves the house towards the station the police intercept Nicco at the station and stop him before anyone is hurt. You keep working with Nicco but he is still funnelled straight into a punitive criminal track.',
+              why: 'Alerting police stops the immediate weapon risk, but without a multi-agency mandate, a standalone security referral routes a minor straight into punitive criminalization.',
+              banner: 'Partial: the weapon risk is stopped, but a minor is routed into a punitive criminal track.' },
+            { tone: 'good', end: 'switch', switchTo: 'anna', short: 'Invite him to the hub and coordinate with a community police contact.',
+              label: 'You call Nicco and ask him whether he wants to come to the youth hub near his house. You talk to a community-oriented police contact that you have and ask how to act when you see Nicco. The police alert Nicco’s parents who locate the gun and give it to them. Together with a psychologist you work with Nicco in his disengagement route and the police make him do civic volunteering.',
+              outcome: 'Through this structure and back at school Nicco disengages both behaviourally and psychologically. Yet he realises that he is lucky that his community is so involved and had a lot of support…',
+              why: 'Nicco’s pathway to radicalisation was interrupted at the meso level! Nicco’s community really got engaged and helped him reforming his meso-level reality. This makes Nicco realise that he wants to get engaged at a macro-level to help prevent radicalisation of his peers. He goes to Rome to see what the parliament is working on…' } ] }
+      } },
+    { id: 'anna', name: 'Anna', role: 'Parliamentarian · macro', initials: 'A', color: '#1C5A97', blurb: 'Laws, budgets and national strategy.', start: 'a1',
+      nodes: {
+        a1: { label: '1',
+          scene: 'You are Anna, a recently elected parliamentarian.<br><br>Across Italy, local practitioners are hitting a wall: teachers like Roberto have no non-punitive referral protocol when students drop out, and municipal social workers like Marco are improvising care networks on short-term grants that dry up. Meanwhile, Italy has no national P/CVE strategy: the 2017 Dambruoso–Manciulli bill focused exclusively on jihadist extremism and stalled, while the 2026–2029 National Action Plan on Youth, Peace and Security (YPS) adopted by CIDU sits under the Foreign Ministry with no dedicated domestic funding.',
+          question: 'As youth radicalization shifts toward fast, online, ideologically hybrid threats, how do you initiate legislative action at the national level?',
+          options: [
+            { tone: 'bad', end: 'deadend', short: 'Leave P/CVE off the agenda and rely on the existing security apparatus.',
+              label: 'Leave P/CVE off the legislative agenda and rely on Italy’s existing security apparatus, preventive measures (D.Lgs 159/2011), administrative expulsions (Law 155/2005), and Penal Code offences.',
+              outcome: 'Regional and municipal pilots run out of funding, schools remain unequipped, and local social networks like Marco’s collapse once short-term grants expire. Italian-born teens like Nicco remain invisible to prevention until they reach a criminal threshold, where punitive tracks fail to deradicalise them.' },
+            { tone: 'mixed', next: 'a2a', short: 'Revive the 2017 Dambruoso–Manciulli bill as written.',
+              label: 'Revive the 2017 Dambruoso–Manciulli framework (Act 3558) as written: creating a National Centre on Radicalisation (CRAD) and Regional Centres (CCR) inside the Ministry of the Interior to prevent “jihadist-inspired” violent extremism, without dedicating new domestic funding to municipalities.',
+              outcome: 'Parliament signals it is taking action, but two structural flaws emerge immediately: first, the jihadist-only focus misses Nicco’s incel/far-right/hybrid trajectory while stigmatizing Muslim communities; second, without dedicated municipal funding, Marco’s local hub still struggles to sustain care once grants end.' },
+            { tone: 'good', next: 'a2b', short: 'Enact an all-ideologies strategy with municipal funding for the YPS plan.',
+              label: 'Enact an all-ideologies national P/CVE strategy led by a civilian multi-ministerial coordinating body, paired with dedicated municipal funding for CIDU’s 2026–2029 YPS Action Plan.',
+              outcome: 'Schools gain stable backing for YPS Action 11 peace education and non-punitive referral pathways, and municipalities receive permanent funding for prevention teams and anti-dropout youth hubs. Still, even with prevention funding, some minors still reach high-risk moments (like Nicco’s deleted gun post) or enter the justice system.' } ] },
+
+        a2a: { label: '2a',
+          scene: 'Because your jihadist-only, unfunded bill missed Nicco’s hybrid far-right/incel trajectory and left Marco’s municipal hub without dedicated funding, local social workers are still improvising on short-term grants. Weeks later, a citizen minor matching Nicco’s profile is intercepted with a weapon after posting online propaganda. In Parliament, colleagues push to double down on Law 155/2005 administrative expulsions, D.Lgs 159/2011 ante delictum measures, and Law 80/2025 sabotage provisions.',
+          question: 'Your first legislative step missed non-jihadist youth and did not fund local hubs. How do you course-correct the national legal and exit framework now?',
+          options: [
+            { tone: 'bad', end: 'lost', short: 'Expand expulsions, “social dangerousness” surveillance and sabotage charges.',
+              label: 'Expand Law 155/2005 administrative expulsions, broaden ante delictum “social dangerousness” surveillance, and rely on Law 80/2025 sabotage charges, with no juvenile diversion or statutory exit program.',
+              outcome: 'Expulsions cannot reach Italian-born citizen youth like Nicco, while vague “social dangerousness” categories and sabotage charges mostly against legitimate protest erode rights and blur legitimate political protest with terrorism. Minors are funnelled into punitive prison tracks.',
+              banner: 'GAME OVER' },
+            { tone: 'good', end: 'win', short: 'Fund YPS Actions 10, 11 and 15, add judicial review and a modern dissociazione.',
+              label: 'Fund CIDU’s 2026–2029 YPS Action Plan (Actions 10, 11, and 15) at the municipal level and school level; subject ante delictum measures and expulsions to strict prior judicial review and narrow Law 80/2025’s sabotage clauses; and enact a modernized dissociazione framework routing minors into juvenile probation combined with mental health support.',
+              outcome: 'Macro law finally locks into place behind Roberto’s classroom and Marco’s local care circle. Minors are diverted into accountability, psychological support, and relational repair instead of prolonged prison isolation.',
+              why: 'Enacting an all-ideologies national strategy with dedicated municipal funding resolves local fragmentation and empowers teachers and social workers without stigmatising the youth or certain communities. Pairing judicial safeguards with YPS Action 15, D.Lgs 150/2022 Restorative Justice Centres, juvenile messa alla prova mitigates the security approach without delegitimising security concerns and a modernized 1980s dissociazione precedent, while avoiding permanent “terrorist” labeling of minors and ensuring MHPSS and vocational continuity (socio-economic) closes the loop across all three levels.',
+              banner: 'GAME COMPLETE' } ] },
+
+        a2b: { label: '2b',
+          scene: 'Your all-ideologies prevention strategy and municipal YPS funding passed; Roberto’s school and Marco’s youth hub finally have stable resources. Still, even with prevention funded, there was not a decision on deradicalisation or exit pathways in your strategy for the youth which already crossed into the justice system…',
+          question: 'To ensure national law reinforces Marco’s local care plan and Roberto’s school reintegration, how do you reform counterterrorism safeguards and exit pathways?',
+          options: [
+            { tone: 'bad', end: 'lost', short: 'Keep counterterrorism and exit strictly punitive.',
+              label: 'Keep counterterrorism and exit strictly punitive, apply Art. 270-quinquies.3 and prolonged incarceration to any minor who crosses a criminal threshold.',
+              outcome: 'The moment a teen posts a threat, Marco’s local care network is overridden by a purely punitive track. Branded a “terrorist,” Nicco spends years in detention and exits silent out of fear rather than deradicalized, leaving the existential vacuum that pulled him in completely untouched.',
+              banner: 'GAME OVER: punitive law undoes micro and meso gains.' },
+            { tone: 'good', end: 'win', short: 'Pair humanized counterterrorism with a modernized dissociazione and exit framework.',
+              label: 'Pair Humanized CT (prior judicial review for expulsions and ante delictum measures, defense rights in colloqui investigativi, and fund community-oriented policing) paired with a modernized dissociazione & YPS Action 15 exit framework → Restorative Justice Centres, no permanent “terrorist” labeling of minors, and MHPSS + vocational continuity.',
+              outcome: 'Security forces retain effective investigative tools while protecting constitutional rights and community trust. Minors like Nicco are disarmed safely, held accountable through restorative justice, and supported back into school and work.',
+              why: 'At this point all levels aligned and a complete PVE/CT/Rehabilitation process is part of national legislation.',
+              banner: 'GAME COMPLETE' } ] }
       } }
   ]
 };
 /* ============================ END OF EDITABLE PART ============================ */
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calma=matchMedia('(prefers-reduced-motion: reduce)').matches,fmt=v=>new Intl.NumberFormat('en-US').format(Math.round(v));
-const A=ADVENTURE,U=A.ui,thread=$('#thread'),wait=ms=>new Promise(r=>setTimeout(r,calma?0:ms));
-const finals=c=>Object.keys(c.nodes).filter(k=>c.nodes[k].final);
-$('#ccount').textContent=A.characters.length*2;
+const A=ADVENTURE,U=A.ui,thread=$('#thread'),wait=ms=>new Promise(r=>setTimeout(r,calma?0:ms)),chr=id=>A.characters.find(c=>c.id===id);
+const ends=c=>{const r=[];Object.entries(c.nodes||{}).forEach(([id,n])=>(n.options||[]).forEach((o,i)=>{if(o.end&&o.end!=='deadend')r.push(id+':'+i);}));return r;};
+$('#ccount').textContent=A.characters.length;
 let stack=[],gen=0,busy=false,stage=1,seen={};A.characters.forEach(c=>seen[c.id]=new Set());
 const html=s=>{const t=document.createElement('template');t.innerHTML=s.trim();return t.content.firstChild;};
-/* stepper */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 $('#steps').innerHTML=U.stages.map(s=>`<div><i></i>${s}</div>`).join('');
 const setStage=n=>{stage=n;$$('#steps div').forEach((d,i)=>d.classList.toggle('on',i<n));};
-/* bubbles */
 function bubble(inner,cls='ad'){const me=cls==='me';return html(`<div class="cx ${cls}"><div class="av" style="background:${me?'#13202F':'#A3342A'}">${me?'You':'AE'}</div><div class="cb"><div class="nm">${me?'You':'Adipis Elit<span>author</span>'}</div>${inner}</div></div>`);}
 function enter(el,from=24){thread.append(el);if(!calma)gsap.from(el,{y:from,opacity:0,scale:.97,duration:.6,ease:'power3.out'});}
-function look(el){setTimeout(()=>el.scrollIntoView({behavior:calma?'auto':'smooth',block:'center'}),80);}
+function look(el){setTimeout(()=>el.scrollIntoView({behavior:calma?'auto':'smooth',block:el.offsetHeight>innerHeight*.6?'start':'center'}),80);}
 async function typing(g){const t=bubble('<div class="ty"><i></i><i></i><i></i></div>');enter(t,14);look(t);await wait(U.typingMs);t.remove();return g===gen;}
-function setBusy(b){busy=b;$('#back').disabled=b?false:!stack.length;$('#again').disabled=!stack.length;}
 function sync(){$('#back').disabled=!stack.length;$('#again').disabled=!stack.length;}
-/* 1) choose a character */
-const chooser=bubble(`<div class="body"><p>${U.intro}</p><div class="chars">${A.characters.map(c=>`<button class="chr" data-id="${c.id}" style="--c:${c.color};--i:${A.characters.indexOf(c)}"><span class="seen">0/${finals(c).length}</span><span class="ic">${c.initials}</span><b>${c.name}</b><small>${c.role}</small><em>${c.blurb}</em></button>`).join('')}</div></div>`);
+/* 1) CHOOSE A CHARACTER */
+const chooser=bubble(`<div class="body"><p>${U.intro}</p><div class="chars">${A.characters.map((c,i)=>`<button class="chr${c.soon?' soon':''}" data-id="${c.id}" ${c.soon?'disabled':''} style="--c:${c.color};--i:${i}"><span class="seen">${c.soon?'Coming soon':'0/'+ends(c).length}</span><span class="ic">${c.initials}</span><b>${c.name}</b><small>${c.role}</small><em>${c.blurb}</em></button>`).join('')}</div></div>`);
 thread.append(chooser);setStage(1);if(calma)$('.chars',chooser).classList.add('go');
-chooser.addEventListener('click',e=>{const b=e.target.closest('.chr');if(!b||b.disabled||busy)return;pick(A.characters.find(c=>c.id===b.dataset.id),b);});
-function chooseState(on){$$('.chr',chooser).forEach(b=>{b.disabled=on;b.classList.remove('dim','pick');});}
+chooser.addEventListener('click',e=>{const b=e.target.closest('.chr');if(!b||b.disabled||busy)return;pick(chr(b.dataset.id),b);});
+function chooseState(on){$$('.chr',chooser).forEach(b=>{b.disabled=on||b.classList.contains('soon');b.classList.remove('dim','pick');});}
 async function pick(c,btn){busy=true;const g=gen;$$('.chr',chooser).forEach(b=>{b.disabled=true;b.classList.toggle('pick',b===btn);b.classList.toggle('dim',b!==btn);});
-  const me=bubble(`<div class="body">I’ll be ${c.name.toLowerCase()}.</div>`,'me');enter(me);const step={els:[me],undo:()=>chooseState(false),stage:1};stack.push(step);setStage(2);sync();look(me);
+  const me=bubble(`<div class="body">I’ll be ${c.name}.</div>`,'me');enter(me);const step={els:[me],undo:()=>chooseState(false),stage:1};stack.push(step);setStage(2);sync();look(me);
   await node(c,c.start,step,g);}
-/* 2) scenario  3) options  4) final card */
+/* 2) SCENARIO + 3) OPTIONS */
 async function node(c,id,step,g){const n=c.nodes[id];if(!n){console.warn('Missing node',id);busy=false;return;}
   if(!await typing(g))return;
-  if(n.final){const f=n.final,col=U.colors[f.tone]||U.colors.mixed;
-    const el=bubble(`<div class="end" style="--c:${col}"><span class="tag">${f.tag}</span><h3>${f.title}</h3><p>${f.text}</p><div class="fact"><small>Real-world check</small>${f.fact}<cite>${f.source||''}</cite></div><div class="eb"><button data-a="back">← Try the other path</button><button data-a="again">↺ Pick another character</button></div></div>`);
-    enter(el,40);step.els.push(el);step.stage=4;setStage(4);look(el);seen[c.id].add(id);updateSeen();
-    const card=$('.end',el);if(!calma){gsap.from(card,{rotationX:-14,transformOrigin:'50% 0',duration:.9,ease:'back.out(1.4)'});if(f.tone!=='bad')burst(card,col);else gsap.fromTo(card,{x:-8},{x:0,duration:.7,ease:'elastic.out(1,.3)'});}
-    $$('[data-a]',el).forEach(b=>b.addEventListener('click',()=>b.dataset.a==='back'?back():again()));
-    busy=false;sync();return;}
-  const el=bubble(`<div class="body">${n.scene?`<p>${n.scene}</p>`:''}${n.question?`<p class="q">${n.question}</p>`:''}<div class="opts">${n.options.map((o,i)=>`<button class="opt" data-i="${i}" style="--i:${i}">${o.label}${o.hint?`<small>${o.hint}</small>`:''}</button>`).join('')}</div></div>`);
+  const order=U.shuffleOptions?shuffle([...n.options.keys()]):[...n.options.keys()];
+  const el=bubble(`<div class="body">${n.label?`<div class="sc">Scene ${n.label}</div>`:''}${n.scene?`<p>${n.scene}</p>`:''}${n.question?`<p class="q">${n.question}</p>`:''}<div class="opts">${order.map((k,j)=>`<button class="opt" data-i="${k}" style="--i:${j}">${n.options[k].label}</button>`).join('')}</div></div>`);
   enter(el);step.els.push(el);step.stage=3;setStage(3);look(el);
-  const opts=$$('.opt',el);const lock=on=>opts.forEach(b=>{b.disabled=on;b.classList.remove('dim','pick');});
-  opts.forEach(b=>b.addEventListener('click',async()=>{if(busy)return;busy=true;const gg=gen,o=n.options[+b.dataset.i];
+  const opts=$$('.opt',el);
+  opts.forEach(b=>b.addEventListener('click',()=>{if(busy)return;busy=true;const gg=gen,k=+b.dataset.i,o=n.options[k];
     opts.forEach(x=>{x.disabled=true;x.classList.toggle('pick',x===b);x.classList.toggle('dim',x!==b);});
-    const me=bubble(`<div class="body">${o.label}</div>`,'me');enter(me);const st={els:[me],undo:()=>lock(false),stage:3};stack.push(st);sync();look(me);
-    await node(c,o.next,st,gg);}));
+    const me=bubble(`<div class="body">${o.short||o.label}</div>`,'me');enter(me);const st={els:[me],undo:()=>opts.forEach(x=>{x.disabled=false;x.classList.remove('dim','pick');}),stage:3};stack.push(st);sync();look(me);
+    result(c,id,k,o,st,gg);}));
   busy=false;sync();}
-function updateSeen(){$$('.chr',chooser).forEach(b=>{const c=A.characters.find(x=>x.id===b.dataset.id),n=seen[c.id].size,s=$('.seen',b);s.textContent=(n===finals(c).length?'✓ ':'')+n+'/'+finals(c).length;s.classList.toggle('ok',n===finals(c).length);});}
+/* 4) RESULT / FINAL CARD */
+async function result(c,id,k,o,st,g){if(!await typing(g))return;
+  const col=U.colors[o.tone]||U.colors.mixed,e=o.end,T=U.banners;
+  const tgt0=o.switchTo&&chr(o.switchTo),ban=o.banner||(e==='deadend'?T.deadend:e==='switch'&&tgt0?`Keep playing as ${tgt0.name} (${tgt0.role.split(' · ')[0]}) to follow what happens next.`:e?T[e]:(o.tone==='good'?T.goodNext:T.mixedNext));
+  const tgt=o.switchTo&&chr(o.switchTo),cta=tgt?(tgt.soon?`<button disabled>${tgt.name} · coming soon</button>`:`<button class="pri" data-a="switch">Keep playing as ${tgt.name} →</button>`):'';
+  const btns=!e?'':`<div class="eb">${cta}<button data-a="back">← Try another answer</button><button data-a="again">↺ Pick another character</button></div>`;
+  const el=bubble(`<div class="end" style="--c:${col}"><span class="tag">${U.tags[o.tone]}</span><p>${o.outcome}</p>${o.why?`<div class="fact"><small>${U.whyLabels[o.tone]}</small>${o.why}</div>`:''}<div class="ban">${ban}</div>${btns}</div>`);
+  enter(el,40);st.els.push(el);st.stage=4;setStage(4);look(el);
+  if(e&&e!=='deadend'){seen[c.id].add(id+':'+k);updateSeen();}
+  const card=$('.end',el);if(!calma){gsap.from(card,{rotationX:-14,transformOrigin:'50% 0',duration:.9,ease:'back.out(1.4)'});if(o.tone==='good')burst(card,col);else if(o.tone==='bad')gsap.fromTo(card,{x:-8},{x:0,duration:.7,ease:'elastic.out(1,.3)'});}
+  $$('[data-a]',el).forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.a;if(a==='back')back();else if(a==='again')again();else if(a==='switch')switchTo(tgt);}));
+  if(o.next){await wait(U.nextDelayMs);if(g!==gen)return;await node(c,o.next,st,g);}else{busy=false;sync();}}
+function switchTo(t){again();setTimeout(()=>{const b=$(`.chr[data-id="${t.id}"]`,chooser);if(b)pick(t,b);},900);}
+function updateSeen(){$$('.chr',chooser).forEach(b=>{const c=chr(b.dataset.id);if(c.soon)return;const n=seen[c.id].size,t=ends(c).length,s=$('.seen',b);s.textContent=(n===t?'✓ ':'')+n+'/'+t;s.classList.toggle('ok',n===t);});}
 function burst(card,col){for(let i=0;i<16;i++){const d=document.createElement('i');d.className='dot';d.style.background=i%2?col:'#D9A21B';card.append(d);const a=i/16*Math.PI*2,r=gsap.utils.random(60,130);gsap.fromTo(d,{x:0,y:0,scale:1,opacity:1},{x:Math.cos(a)*r,y:Math.sin(a)*r,scale:0,opacity:0,duration:gsap.utils.random(.8,1.3),ease:'power2.out',onComplete:()=>d.remove()});}}
 /* back / choose another character */
 function drop(step,delay=0){step.els.forEach(el=>{if(calma)el.remove();else gsap.to(el,{opacity:0,y:-14,height:0,marginTop:0,marginBottom:0,duration:.45,delay,ease:'power2.in',onComplete:()=>el.remove()});});}
