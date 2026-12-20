@@ -1,6 +1,178 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Adipis Elit · mura.red</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="../assets/post.css"></head><body><div class="pg"><div class="top"><a class="volver" href="../index.html#post-4">← Volver al feed</a><span class="url">mura.red / posteo / 4</span></div>
-<article class="post det on" id="post-4"><div class="cabp"><div class="av" style="background:#A3342A">AE</div><div class="quien"><b>Adipis Elit<svg viewBox="0 0 24 24"><path d="M12 2l2.4 2.1 3.2-.2.9 3 2.7 1.8-1 3 1 3-2.7 1.8-.9 3-3.2-.2L12 22l-2.4-2.1-3.2.2-.9-3L2.8 15l1-3-1-3 2.7-1.8.9-3 3.2.2z"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2"/></svg></b><span>@adipis.elit · 1 h</span></div><div class="red">HISTORIA</div></div>
-<p class="txt">Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, <mark>consectetur adipisci velit</mark>, sed quia non numquam. <a>#adipiscing</a></p><p class="txt" style="font-size:18px">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p><div class="media" style="background:linear-gradient(135deg,#A3342A,#1C5A97)"><svg viewBox="0 0 600 190" preserveAspectRatio="none"><circle cx="480" cy="56" r="30" fill="#fff" opacity=".55"/><path d="M0 190V130L110 70l90 60 100-80 120 90 80-50 100 60v60z" fill="#fff" opacity=".22"/><path d="M0 190v-40l140-40 120 50 140-60 200 70v20z" fill="#000" opacity=".18"/></svg></div>
-<div class="accs"><a class="acc cm" href="#comentarios"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>23</span></a><div class="acc rt" data-n="44"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>44</span></div><div class="acc mg" data-n="567" data-l="567"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg><span>567</span></div><div class="acc sh"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg></div><div class="reac"><s>👍</s><s>❤️</s><s>😮</s></div></div></article><h2 class="sec" id="comentarios">Comentarios</h2><div class="cmts"><div class="cm"><div class="av" style="background:#2C6A4E">ES</div><div><p><b>Excepteur Sint</b>Excepteur sint occaecat cupidatat non proident, sunt in culpa.</p><small>hace 3 min</small></div></div><div class="cm"><div class="av" style="background:#A3342A">NE</div><div><p><b>Nemo Enim</b>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit.</p><small>hace 10 min</small></div></div><div class="cm"><div class="av" style="background:#6B4E9B">UL</div><div><p><b>Ut Labore</b>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p><small>hace 17 min</small></div></div><div class="cm"><div class="av" style="background:#13202F">QA</div><div><p><b>Quis Autem</b>Quis autem vel eum iure reprehenderit qui in ea voluptate.</p><small>hace 24 min</small></div></div></div>
-<div class="comp"><input id="inp" placeholder="Escribí un comentario…" maxlength="140"><button id="env">Enviar</button></div><div class="nav2"><a href="post-3.html"><small>← Anterior</small>Amet Consec</a><a href="post-5.html"><small>Siguiente →</small>Sed Eiusmod</a></div></div><div class="toast" id="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="../assets/post.js"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>What can we do differently? · mura.red</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="../assets/post.css"><style>
+/* ===== Post card + quoted thread ===== */
+.quote{display:block;margin-top:14px;border:1px solid var(--linea);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--tinta);background:var(--papel2);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;position:relative;overflow:hidden}
+.quote:hover{transform:translateY(-3px);border-color:var(--acento);box-shadow:0 14px 30px -18px #13202F80}.quote::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);transition:transform .9s}.quote:hover::after{transform:translateX(120%)}
+.qh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.qh .av{width:24px;height:24px;font-size:11px}.qh b{font:700 14px var(--f-x)}.qh span{font:500 12px var(--f-m);color:var(--tinta3)}
+.quote p{font:600 16px/1.4 var(--f-t);margin:8px 0}.quote blockquote{font:italic 400 15px/1.5 var(--f-t);color:var(--tinta3);border-left:3px solid var(--acento);padding-left:12px}
+.det .txt{font-size:24px;line-height:1.4}.irc{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:600 14px var(--f-x);color:var(--acento);text-decoration:none}.irc svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;animation:bote 1.4s ease-in-out infinite}@keyframes bote{50%{transform:translateY(4px)}}
+/* ===== Adventure (comments) ===== */
+.cx{display:flex;gap:10px;margin:14px 0}.cx .av{flex:none;width:36px;height:36px;font-size:13px}.cx .cb{min-width:0;flex:1;max-width:560px}.cx .nm{font:700 14px var(--f-x);margin-bottom:4px}.cx .nm span{font:600 10px var(--f-m);letter-spacing:.1em;text-transform:uppercase;color:var(--acento);border:1px solid var(--linea);border-radius:6px;padding:1px 6px;margin-left:6px}
+.cx .body{background:var(--card);border:1px solid var(--linea);border-radius:4px 16px 16px 16px;padding:12px 16px;font:400 16px/1.6 var(--f-t)}.cx .body p+p{margin-top:8px}
+.cx.me{flex-direction:row-reverse}.cx.me .cb{flex:none}.cx.me .body{background:var(--acento);color:#fff;border-color:var(--acento);border-radius:16px 4px 16px 16px;font:500 15px/1.4 var(--f-x)}.cx.me .nm{text-align:right}
+.ty{display:inline-flex;gap:5px;background:var(--card);border:1px solid var(--linea);border-radius:4px 16px 16px 16px;padding:14px 16px}.ty i{width:7px;height:7px;border-radius:50%;background:var(--tinta3);animation:pt 1s infinite}.ty i:nth-child(2){animation-delay:.15s}.ty i:nth-child(3){animation-delay:.3s}@keyframes pt{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.q{font:700 17px/1.4 var(--f-t);margin-top:10px}
+/* choose character */
+.chars{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.chr{position:relative;text-align:left;border:1px solid var(--linea);border-top:4px solid var(--c);background:var(--papel2);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--tinta);font-family:var(--f-x);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,opacity .4s,filter .4s}
+.chr:hover:not(:disabled){transform:translateY(-4px);box-shadow:0 14px 28px -16px #13202F80}.chr:disabled{cursor:default}.chr.dim{opacity:.35;filter:grayscale(.8);transform:scale(.96)}.chr.pick{box-shadow:0 0 0 2px var(--c)}
+.chr .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font:700 14px var(--f-x);margin-bottom:8px}.chr b{display:block;font:700 16px var(--f-t)}.chr small{display:block;font:500 11px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--tinta3);margin:2px 0 6px}.chr em{font:400 13px/1.4 var(--f-x);font-style:normal;color:var(--tinta3)}.chr .seen{position:absolute;top:10px;right:12px;font:600 11px var(--f-m);color:var(--tinta3);text-decoration:none}.chr .seen.ok{color:#4FAE75}
+@keyframes slideIn{from{opacity:0;transform:translateX(-24px)}}@keyframes riseIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.opt{animation:slideIn .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.35s + var(--i,0)*.12s)}.chr{animation:riseIn .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.25s + var(--i,0)*.1s);animation-play-state:paused}.chars.go .chr{animation-play-state:running}
+@media(prefers-reduced-motion:reduce){.opt,.chr{animation:none}}
+/* options */
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}.opt{text-align:left;border:1px solid var(--linea);background:var(--papel2);border-radius:12px;padding:11px 14px;font:600 15px/1.4 var(--f-x);color:var(--tinta);cursor:pointer;transition:transform .25s,border-color .25s,background .25s,opacity .4s}
+.opt:hover:not(:disabled){transform:translateX(6px);border-color:var(--acento);background:var(--card)}.opt small{display:block;font:400 13px/1.4 var(--f-x);color:var(--tinta3);margin-top:2px}.opt:disabled{cursor:default}.opt.dim{opacity:.35}.opt.pick{border-color:var(--acento);background:var(--card)}
+/* final card */
+.end{position:relative;margin-top:6px;border-radius:16px;border:1px solid var(--linea);border-top:6px solid var(--c);background:var(--card);padding:18px 20px;box-shadow:0 20px 40px -26px #13202F80;perspective:900px}
+.end .tag{display:inline-block;font:700 11px var(--f-m);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--c);border-radius:6px;padding:3px 9px}.end h3{font:700 24px/1.2 var(--f-t);margin:10px 0 6px}.end p{font:400 16px/1.6 var(--f-t)}
+.fact{margin-top:12px;border-left:3px solid var(--c);background:var(--papel2);border-radius:0 10px 10px 0;padding:9px 12px;font:400 14px/1.5 var(--f-x);color:var(--tinta3)}.fact small{display:block;font:700 10px var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--c);margin-bottom:2px}.fact cite{display:block;font:500 11px var(--f-m);margin-top:3px}
+.eb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.eb button,.ctl button{font:600 14px var(--f-x);border:1px solid var(--linea);background:var(--papel2);color:var(--tinta);border-radius:999px;padding:8px 16px;cursor:pointer;transition:transform .25s,border-color .25s,opacity .3s}.eb button:hover,.ctl button:hover:not(:disabled){transform:translateY(-3px);border-color:var(--acento)}
+.dot{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;left:50%;top:40px}
+/* sticky controls + stepper */
+.ctl{position:sticky;bottom:14px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--linea);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 16px 34px -18px #13202F80}.ctl button:disabled{opacity:.3;cursor:default}
+.steps{display:flex;gap:6px;flex:1;min-width:190px}.steps div{flex:1;font:600 10px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--tinta3);transition:color .4s}.steps div i{display:block;height:5px;border-radius:3px;background:var(--linea);margin-bottom:4px;position:relative;overflow:hidden}.steps div i::after{content:'';position:absolute;inset:0;background:var(--acento);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.steps div.on{color:var(--tinta)}.steps div.on i::after{transform:scaleX(1)}
+@media(max-width:520px){.chars{grid-template-columns:1fr}.cx.me .cb{max-width:80%}.steps div{font-size:0}.steps div i{margin:0}}
+</style></head><body><div id="prog"></div><div class="pg"><div class="top"><a class="volver" href="../index.html#post-4">← Back to feed</a><span class="url">mura.red / post / 4</span></div>
+<article class="post det on" id="post-4"><div class="cabp"><div class="av" style="background:#A3342A">AE</div><div class="quien"><b>Adipis Elit<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:var(--acento);margin-left:4px;vertical-align:-2px"><path d="M12 2l2.4 2.1 3.2-.2.9 3 2.7 1.8-1 3 1 3-2.7 1.8-.9 3-3.2-.2L12 22l-2.4-2.1-3.2.2-.9-3L2.8 15l1-3-1-3 2.7-1.8.9-3 3.2.2z"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2"/></svg></b><span>@adipis.elit · 1 h</span></div><div class="red">ADVENTURE</div></div>
+<p class="txt"><mark>Well, but what can we do differently?</mark> Nicco’s story didn’t have to end like that. Everyone around him had a choice.</p>
+<a class="quote" href="post-1.html"><div class="qh"><div class="av" style="background:#1C5A97">N</div><b>Nicco</b><span>@nicco · THREAD · 14 posts</span></div><p>My name is Nicco and I am a violent extremist: here is my story.</p><blockquote>I learned to keep my opinions quiet and the internet is still my safe space.</blockquote></a>
+<a class="irc" href="#comments">Pick a character in the comments <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+<div class="accs"><a class="acc cm" href="#comments"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span id="ccount">8</span></a><div class="acc rt" data-n="44"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>44</span></div><div class="acc mg" data-n="567"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg><span>567</span></div><div class="acc sh"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg></div><div class="reac"><s>👍</s><s>❤️</s><s>😮</s></div></div></article>
+<h2 class="sec" id="comments">Comments · choose your own adventure</h2><div id="thread"></div>
+<div class="ctl"><div class="steps" id="steps"></div><button id="back" disabled>← Back</button><button id="again" disabled>↺ Characters</button></div>
+<div class="nav2"><a href="post-3.html"><small>← Previous</small>Amet Consec</a><a href="post-5.html"><small>Next →</small>Sed Eiusmod</a></div></div><div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script>
+/* =====================================================================
+   EDIT HERE — the whole adventure lives in this one object.
+   The four sections of the story map to four fields:
+     1) CHOOSE A CHARACTER ... characters[]  (name, role, initials, color, blurb)
+     2) SCENARIO ............. node.scene     (text shown when the node opens; HTML allowed; optional)
+     3) CHOOSE AN OPTION ..... node.question + node.options[]  (each option: label, hint, next = id of another node)
+     4) FINAL CARD ........... node.final     (tone: 'good' | 'mixed' | 'bad', tag, title, text, fact, source)
+   A node has EITHER options (+ optional scene/question) OR a final card.
+   Want a longer story? Point an option's `next` at another node that has its own options.
+   Add a character: copy a block inside characters[] and change the ids.
+   ===================================================================== */
+const ADVENTURE = {
+  ui: {
+    intro: 'Everyone around Nicco had a choice. <b>Pick a character</b> and see what changes.',
+    stages: ['Character', 'Scenario', 'Choice', 'Outcome'],
+    typingMs: 900,
+    colors: { good: '#4FAE75', mixed: '#D9A21B', bad: '#EC5F4A' }
+  },
+  characters: [
+    { id: 'teacher', name: 'The Teacher', role: 'Italian teacher at the liceo', initials: 'T', color: '#6B4E9B', blurb: 'Underpaid, 28 students, one quiet kid.', start: 'start',
+      nodes: {
+        start: { scene: 'You teach Italian at a liceo in the nearest big town. Nicco, new this year, used to hand in the best essays. Now his grades are dropping, he spends every break on his phone, and some boys joke about his Italian. You are tired, and nobody pays you extra for this. Today he sits alone again.',
+          question: 'What do you do?',
+          options: [
+            { label: 'Stay after class and ask how he is, then bring in the school counsellor', hint: 'Slower, and it costs you time', next: 'teacher_a' },
+            { label: 'Tell yourself it is not your job and keep teaching', hint: 'Faster, and nobody blames you', next: 'teacher_b' } ] },
+        teacher_a: { final: { tone: 'good', tag: 'A path opens', title: 'Somebody noticed',
+          text: 'He barely talks at first. But the counsellor connects him with a small group that meets after school, and a mentor who asks about his games instead of his grades. He stays in school. It is not a miracle, just one adult who looked up.',
+          fact: 'Projects like Educating to differences and BULLOUT train school staff in exactly this. Practitioners call them admirable, but isolated and short-term funded.', source: 'Antonelli, Rosato & Sodano (2023)' } },
+        teacher_b: { final: { tone: 'bad', tag: 'The same road', title: 'Another drop out',
+          text: 'By spring he stops showing up. Nobody follows up. In his own words, he was “just one more drop out to the system”.',
+          fact: 'Italy has no national prevention strategy. School pilots in Milan, Turin and Reggio Emilia exist, but remain isolated attempts.', source: 'Antonelli, Rosato & Sodano (2023)' } }
+      } },
+    { id: 'father', name: 'The Father', role: 'Born abroad, long shifts at the hospital', initials: 'F', color: '#A3342A', blurb: 'Long hours, a son you barely see.', start: 'start',
+      nodes: {
+        start: { scene: 'You work long shifts at the hospital and you were not born in Italy. Your son left school and spends his days at the computer. Tonight you walk past his door and hear him laughing with people you have never met. You are angry, and a little scared.',
+          question: 'What do you do?',
+          options: [
+            { label: 'Sit next to him and ask him to show you the game', hint: 'Awkward, but you see who he talks to', next: 'father_a' },
+            { label: 'Give him an ultimatum: a job by the end of the month, or out', hint: 'Firm, and it feels like parenting', next: 'father_b' } ] },
+        father_a: { final: { tone: 'good', tag: 'A path opens', title: 'You were in the room',
+          text: 'You do not understand the game, but he lights up explaining it. You learn the names of his online friends. When a joke about “replacement” shows up on his screen months later, you are there to ask what he thinks about it, and to answer.',
+          fact: 'In hybrid cases, fascination with performative violence often precedes ideology, and it grows in games, chats and online communities.', source: 'Marone (2026); Europol (2025)' } },
+        father_b: { final: { tone: 'bad', tag: 'The same road', title: 'A job, and still alone',
+          text: 'He finds a low-paying job “in nero” and spends the shift on his computer. You stop paying attention, and so does everyone else.',
+          fact: 'Minors are now a large share of cases: 41% of counter-terrorism operations in 2025, up from 27% in 2023.', source: 'DIS (2026)' } }
+      } },
+    { id: 'classmate', name: 'The Classmate', role: 'Sits two rows behind him', initials: 'C', color: '#B9821A', blurb: 'You never said a word to him.', start: 'start',
+      nodes: {
+        start: { scene: 'The class is mostly girls. A few boys keep saying Nicco’s town is poor and full of immigrants, and that his Italian is not good enough. His only non-Italian thing is his surname. Nobody has spoken to him in weeks. At lunch he is alone again, and you are holding your tray.',
+          question: 'Where do you sit?',
+          options: [
+            { label: 'Next to Nicco', hint: 'Some people might notice', next: 'class_a' },
+            { label: 'With the boys, and laugh at the joke', hint: 'Easy, safe, forgettable', next: 'class_b' } ] },
+        class_a: { final: { tone: 'good', tag: 'A path opens', title: 'One friend is enough',
+          text: 'It is a boring lunch about nothing. But he has someone at school now, and he does not need his online friends to be his “only source of socialization”.',
+          fact: 'Peer-level prevention is the missing layer: Italy’s national plan on Youth, Peace and Security includes Youth Mediation Units (Action 10), but it still has no dedicated domestic funding.', source: 'CIDU (2026)' } },
+        class_b: { final: { tone: 'bad', tag: 'The same road', title: '“So weird”',
+          text: 'The joke gets a laugh. A few weeks later he is gone from the class list, and the online friends are the ones who stay.',
+          fact: 'Lack of belonging is where recruitment starts: second generations left out of full rights and facing social hostility are more vulnerable to propaganda.', source: 'Beccaro & Bonino (2022)' } }
+      } },
+    { id: 'mp', name: 'The Legislator', role: 'Member of Parliament', initials: 'L', color: '#1C5A97', blurb: 'Three bills died. Will the fourth?', start: 'start',
+      nodes: {
+        start: { scene: 'You sit on the committee that handles security. Three bills to create a national prevention centre have already failed, and all of them only talked about jihadist extremism. Meanwhile, the cases are getting younger: kids aged 12 to 17 with mixed ideologies, most of them Italian citizens. Today you can only push one proposal.',
+          question: 'Where do you spend your political capital?',
+          options: [
+            { label: 'A national prevention and exit centre that covers every strand', hint: 'Slow, expensive, no headlines', next: 'mp_a' },
+            { label: 'One more offence in the Penal Code', hint: 'Fast, popular, easy to vote for', next: 'mp_b' } ] },
+        mp_a: { final: { tone: 'mixed', tag: 'A path opens, slowly', title: 'The long way round',
+          text: 'It takes years. But schools, prisons and local services finally have one place to call, for every kind of extremism, and young people leaving violence have a way back.',
+          fact: 'Italy already has pieces of this: the YPS plan (2026–2029) lists school peace education (Action 11) and restorative-justice exit paths (Action 15), but has no dedicated domestic funding and sits under the Foreign Ministry.', source: 'CIDU (2026); Gaudino (2026)' } },
+        mp_b: { final: { tone: 'bad', tag: 'The same road', title: 'It passes in a week',
+          text: 'The law goes through. It does not reach a 12-year-old, who cannot be prosecuted. The system gets one more tool for suspects, and still nothing for pathways.',
+          fact: 'Law 80/2025 criminalised possession of weapons-making propaganda. Under-14s lack criminal responsibility, and juvenile “messa alla prova” is used ad hoc.', source: 'Gaudino (2026); Marone (2026)' } }
+      } }
+  ]
+};
+/* ============================ END OF EDITABLE PART ============================ */
+
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calma=matchMedia('(prefers-reduced-motion: reduce)').matches,fmt=v=>new Intl.NumberFormat('en-US').format(Math.round(v));
+const A=ADVENTURE,U=A.ui,thread=$('#thread'),wait=ms=>new Promise(r=>setTimeout(r,calma?0:ms));
+const finals=c=>Object.keys(c.nodes).filter(k=>c.nodes[k].final);
+$('#ccount').textContent=A.characters.length*2;
+let stack=[],gen=0,busy=false,stage=1,seen={};A.characters.forEach(c=>seen[c.id]=new Set());
+const html=s=>{const t=document.createElement('template');t.innerHTML=s.trim();return t.content.firstChild;};
+/* stepper */
+$('#steps').innerHTML=U.stages.map(s=>`<div><i></i>${s}</div>`).join('');
+const setStage=n=>{stage=n;$$('#steps div').forEach((d,i)=>d.classList.toggle('on',i<n));};
+/* bubbles */
+function bubble(inner,cls='ad'){const me=cls==='me';return html(`<div class="cx ${cls}"><div class="av" style="background:${me?'#13202F':'#A3342A'}">${me?'You':'AE'}</div><div class="cb"><div class="nm">${me?'You':'Adipis Elit<span>author</span>'}</div>${inner}</div></div>`);}
+function enter(el,from=24){thread.append(el);if(!calma)gsap.from(el,{y:from,opacity:0,scale:.97,duration:.6,ease:'power3.out'});}
+function look(el){setTimeout(()=>el.scrollIntoView({behavior:calma?'auto':'smooth',block:'center'}),80);}
+async function typing(g){const t=bubble('<div class="ty"><i></i><i></i><i></i></div>');enter(t,14);look(t);await wait(U.typingMs);t.remove();return g===gen;}
+function setBusy(b){busy=b;$('#back').disabled=b?false:!stack.length;$('#again').disabled=!stack.length;}
+function sync(){$('#back').disabled=!stack.length;$('#again').disabled=!stack.length;}
+/* 1) choose a character */
+const chooser=bubble(`<div class="body"><p>${U.intro}</p><div class="chars">${A.characters.map(c=>`<button class="chr" data-id="${c.id}" style="--c:${c.color};--i:${A.characters.indexOf(c)}"><span class="seen">0/${finals(c).length}</span><span class="ic">${c.initials}</span><b>${c.name}</b><small>${c.role}</small><em>${c.blurb}</em></button>`).join('')}</div></div>`);
+thread.append(chooser);setStage(1);if(calma)$('.chars',chooser).classList.add('go');
+chooser.addEventListener('click',e=>{const b=e.target.closest('.chr');if(!b||b.disabled||busy)return;pick(A.characters.find(c=>c.id===b.dataset.id),b);});
+function chooseState(on){$$('.chr',chooser).forEach(b=>{b.disabled=on;b.classList.remove('dim','pick');});}
+async function pick(c,btn){busy=true;const g=gen;$$('.chr',chooser).forEach(b=>{b.disabled=true;b.classList.toggle('pick',b===btn);b.classList.toggle('dim',b!==btn);});
+  const me=bubble(`<div class="body">I’ll be ${c.name.toLowerCase()}.</div>`,'me');enter(me);const step={els:[me],undo:()=>chooseState(false),stage:1};stack.push(step);setStage(2);sync();look(me);
+  await node(c,c.start,step,g);}
+/* 2) scenario  3) options  4) final card */
+async function node(c,id,step,g){const n=c.nodes[id];if(!n){console.warn('Missing node',id);busy=false;return;}
+  if(!await typing(g))return;
+  if(n.final){const f=n.final,col=U.colors[f.tone]||U.colors.mixed;
+    const el=bubble(`<div class="end" style="--c:${col}"><span class="tag">${f.tag}</span><h3>${f.title}</h3><p>${f.text}</p><div class="fact"><small>Real-world check</small>${f.fact}<cite>${f.source||''}</cite></div><div class="eb"><button data-a="back">← Try the other path</button><button data-a="again">↺ Pick another character</button></div></div>`);
+    enter(el,40);step.els.push(el);step.stage=4;setStage(4);look(el);seen[c.id].add(id);updateSeen();
+    const card=$('.end',el);if(!calma){gsap.from(card,{rotationX:-14,transformOrigin:'50% 0',duration:.9,ease:'back.out(1.4)'});if(f.tone!=='bad')burst(card,col);else gsap.fromTo(card,{x:-8},{x:0,duration:.7,ease:'elastic.out(1,.3)'});}
+    $$('[data-a]',el).forEach(b=>b.addEventListener('click',()=>b.dataset.a==='back'?back():again()));
+    busy=false;sync();return;}
+  const el=bubble(`<div class="body">${n.scene?`<p>${n.scene}</p>`:''}${n.question?`<p class="q">${n.question}</p>`:''}<div class="opts">${n.options.map((o,i)=>`<button class="opt" data-i="${i}" style="--i:${i}">${o.label}${o.hint?`<small>${o.hint}</small>`:''}</button>`).join('')}</div></div>`);
+  enter(el);step.els.push(el);step.stage=3;setStage(3);look(el);
+  const opts=$$('.opt',el);const lock=on=>opts.forEach(b=>{b.disabled=on;b.classList.remove('dim','pick');});
+  opts.forEach(b=>b.addEventListener('click',async()=>{if(busy)return;busy=true;const gg=gen,o=n.options[+b.dataset.i];
+    opts.forEach(x=>{x.disabled=true;x.classList.toggle('pick',x===b);x.classList.toggle('dim',x!==b);});
+    const me=bubble(`<div class="body">${o.label}</div>`,'me');enter(me);const st={els:[me],undo:()=>lock(false),stage:3};stack.push(st);sync();look(me);
+    await node(c,o.next,st,gg);}));
+  busy=false;sync();}
+function updateSeen(){$$('.chr',chooser).forEach(b=>{const c=A.characters.find(x=>x.id===b.dataset.id),n=seen[c.id].size,s=$('.seen',b);s.textContent=(n===finals(c).length?'✓ ':'')+n+'/'+finals(c).length;s.classList.toggle('ok',n===finals(c).length);});}
+function burst(card,col){for(let i=0;i<16;i++){const d=document.createElement('i');d.className='dot';d.style.background=i%2?col:'#D9A21B';card.append(d);const a=i/16*Math.PI*2,r=gsap.utils.random(60,130);gsap.fromTo(d,{x:0,y:0,scale:1,opacity:1},{x:Math.cos(a)*r,y:Math.sin(a)*r,scale:0,opacity:0,duration:gsap.utils.random(.8,1.3),ease:'power2.out',onComplete:()=>d.remove()});}}
+/* back / choose another character */
+function drop(step,delay=0){step.els.forEach(el=>{if(calma)el.remove();else gsap.to(el,{opacity:0,y:-14,height:0,marginTop:0,marginBottom:0,duration:.45,delay,ease:'power2.in',onComplete:()=>el.remove()});});}
+function back(){if(!stack.length)return;gen++;busy=false;$$('.cx').forEach(e=>{if($('.ty',e))e.remove();});const st=stack.pop();drop(st);st.undo();const top=stack[stack.length-1];setStage(top?top.stage:1);sync();
+  setTimeout(()=>look(top?top.els[top.els.length-1]:chooser),480);}
+function again(){if(!stack.length)return;gen++;busy=false;$$('.cx').forEach(e=>{if($('.ty',e))e.remove();});let d=0;while(stack.length){const st=stack.pop();drop(st,d);d+=.08;st.undo();}setStage(1);sync();setTimeout(()=>look(chooser),520);}
+$('#back').addEventListener('click',back);$('#again').addEventListener('click',again);
+/* page chrome: progress, entrance, card actions */
+const prog=$('#prog');addEventListener('scroll',()=>{prog.style.transform='scaleX('+Math.min(1,scrollY/(document.documentElement.scrollHeight-innerHeight))+')'},{passive:true});
+if(!calma){gsap.from('.top',{y:-16,opacity:0,duration:.6});gsap.from('.det .cabp,.det .txt,.quote,.irc,.accs',{y:18,opacity:0,duration:.7,stagger:.09,delay:.15,ease:'power3.out'});
+  gsap.set(chooser,{opacity:0,y:30});new IntersectionObserver((es,io)=>{if(es[0].isIntersecting){io.disconnect();gsap.to(chooser,{opacity:1,y:0,duration:.8,ease:'power3.out'});$('.chars',chooser).classList.add('go');}},{threshold:.2}).observe(chooser);}
+function toast(t){const e=$('#toast');e.textContent=t;gsap.killTweensOf(e);gsap.fromTo(e,{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:'back.out(2)'});gsap.to(e,{opacity:0,y:8,duration:.4,delay:2});}
+$$('.accs .acc').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('cm'))return;if(b.classList.contains('sh')){navigator.clipboard?.writeText(location.href);toast('Link copied');return;}const on=b.classList.toggle('si'),n=+b.dataset.n,o={v:n+(on?0:1)};gsap.to(o,{v:n+(on?1:0),duration:.5,onUpdate:()=>$('span',b).textContent=fmt(o.v)});if(on&&b.classList.contains('mg'))gsap.fromTo($('svg',b),{scale:.4},{scale:1,duration:.8,ease:'elastic.out(1.2,.4)'});}));
+</script></body></html>
