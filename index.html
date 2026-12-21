@@ -160,6 +160,25 @@ html, body {
 .cast b{ display:block; font:700 15px var(--f-t) } .cast small{ display:block; margin-top:2px; font:500 12px/1.3 var(--f-x); color:var(--tinta3) }
 @media (max-width:520px){ .cast{ grid-template-columns:1fr } }
 @media (prefers-reduced-motion: reduce){ .mm circle{ animation:none } }
+
+/* ===== AI disclosure ===== */
+.vbar .ai-btn{ flex:none; margin-left:10px; display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:999px; border:1px solid var(--linea); background:var(--card); color:var(--acento); font:600 13px var(--f-x); cursor:pointer; transition:background .2s, border-color .2s, transform .2s }
+.vbar .ai-btn span{ margin:0; flex:none; height:auto; border:0; background:none; padding:0; font:inherit; color:inherit; display:inline }
+.vbar .ai-btn svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.vbar .ai-btn:hover{ background:var(--acento-c); border-color:var(--acento) }
+.vbar .ai-btn:focus-visible{ outline:2px solid var(--acento); outline-offset:2px }
+@media (max-width:480px){ .vbar .ai-btn span{ display:none } .vbar .ai-btn{ padding:0 8px } }
+dialog#ai-note{ margin:auto; width:min(560px, calc(100vw - 32px)); max-height:calc(100svh - 32px); overflow:auto; padding:26px 28px 22px; border:1px solid var(--linea); border-radius:16px; background:var(--card); color:var(--tinta); box-shadow:0 30px 80px -20px #13202F99 }
+dialog#ai-note::backdrop{ background:#13202F8C; backdrop-filter:blur(3px) }
+dialog#ai-note[open]{ animation:aiIn .35s cubic-bezier(.2,.8,.2,1) }
+@keyframes aiIn{ from{ opacity:0; transform:translateY(14px) scale(.98) } }
+#ai-note .k{ font:500 12px var(--f-m); letter-spacing:.14em; text-transform:uppercase; color:var(--tinta3); margin-bottom:6px }
+#ai-note h2{ font:700 22px/1.2 var(--f-t); margin-bottom:14px }
+#ai-note p{ font:400 15.5px/1.6 var(--f-t); margin-bottom:12px }
+#ai-note .x{ position:absolute; right:12px; top:12px; width:32px; height:32px; border-radius:50%; border:0; background:var(--papel3); color:var(--tinta); font:600 18px/1 var(--f-x); cursor:pointer }
+#ai-note .x:hover{ background:var(--acento-c) }
+#ai-note .x:focus-visible{ outline:2px solid var(--acento); outline-offset:2px }
+@media (prefers-reduced-motion: reduce){ dialog#ai-note[open]{ animation:none } }
 </style>
 </head>
 <body>
@@ -174,13 +193,21 @@ html, body {
       </div>
     </aside>
     <div class="ventana" id="vent">
-      <div class="vbar"><i></i><i></i><i></i><span>mura.red / home</span></div>
+      <div class="vbar"><i></i><i></i><i></i><span>mura.red / home</span><button type="button" class="ai-btn" id="ai-open" aria-haspopup="dialog" aria-controls="ai-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>AI &amp; credits</span></button></div>
       <div class="vivo">Live</div><div class="nuevos" id="nuevos">↑ 4 new posts</div>
       <div class="cuerpo"><div class="rio" id="rio"></div></div>
     </div>
     <aside class="lado"><div class="panel"><h4>Activity</h4><div class="pila" id="pila"></div></div></aside>
   </div>
 </div>
+<dialog id="ai-note" aria-labelledby="ai-title">
+  <button type="button" class="x" id="ai-close" aria-label="Close">&times;</button>
+  <div class="k">Transparency</div>
+  <h2 id="ai-title">Use of Artificial Intelligence</h2>
+  <p>Artificial Intelligence (AI) tools were used to power the design of the website and in the preparation of this assignment to support linguistic revision, to improve clarity, grammatical accuracy, and sentence structure. Their use has followed the Geneva Graduate Institute Rules and Good Practices for the Ethical Use of Artificial Intelligence in Academic Work.</p>
+  <p>Research on the Italian context was done by us (Maria Belen and Cloé) and the content to include was also selected by us, we claim responsibility over these choices and possible mistakes. Nicco's story was invented and the game was fully designed by us as well.</p>
+  <p>We want to further thank Guillermina Belen Natanzon, computer engineering student from Universidad Argentina de la Empresa (UADE, Buenos Aires, Argentina) who helped us design the website.</p>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
 const REDUCIDO = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -314,6 +341,17 @@ cuerpo.addEventListener('click', (ev) => {
 addEventListener('pageswap', (e) => { if (e.viewTransition && window._clic) window._clic.style.viewTransitionName = 'post-card'; }); // el posteo "viaja" a su página
 
 if (REDUCIDO || VUELVE) liberar();
+</script>
+<script>
+/* ===== AI disclosure dialog ===== */
+(() => {
+  const d = document.getElementById('ai-note'), o = document.getElementById('ai-open'), c = document.getElementById('ai-close');
+  ['pointerdown', 'touchstart', 'keydown'].forEach((t) => o.addEventListener(t, (e) => e.stopPropagation(), { passive: true })); // no saltar la intro
+  o.addEventListener('click', () => d.showModal());
+  c.addEventListener('click', () => d.close());
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.addEventListener('close', () => o.focus());
+})();
 </script>
 </body>
 </html>
